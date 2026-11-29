@@ -130,3 +130,17 @@ containerd --config /etc/containerd/config.toml config dump > /dev/null
 
 # [re]start containerd and docker
 systemctl restart containerd.service docker.service
+
+curl -fsSL https://gh.io/copilot-install
+
+cd /home/bartr
+if [ -d "./.oh-my-zsh/completions" ]; then
+    docker completion zsh > ./.oh-my-zsh/completions/_docker
+fi
+
+cd wharf
+dotnet build
+docker pull public.ecr.aws/x8v8d7g8/mars-base:latest
+
+cd ..
+chown -R bartr:bartr .
