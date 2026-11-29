@@ -134,8 +134,10 @@ public sealed class SmokeServiceTests
         Assert.Contains("unsupported effort: invalid", exception.Message);
     }
 
-    [Fact]
-    public void PreservesHostQualificationFailureInResult()
+    [Theory]
+    [InlineData(null, "smoke-dotnet")]
+    [InlineData("smoke-go", "smoke-go")]
+    public void SelectsSmokeTaskBeforeReportingHostQualificationFailure(string? include, string expectedTask)
     {
         string directory = Path.Combine(Path.GetTempPath(), "wharf-smoke-" + Guid.NewGuid().ToString("N"));
         try
@@ -146,19 +148,46 @@ public sealed class SmokeServiceTests
             ]);
             using WharfLogger logger = WharfLogger.Create(new());
             SmokeResult result = new SmokeService().Run(
-                Path.Combine(FindRepositoryRoot(), "deep-swe", "smoke-tasks"),
+                Path.Combine(FindRepositoryRoot(), "smoke", "smoke-tasks"),
                 directory,
                 host,
-                logger);
+                logger,
+                include);
 
             Assert.Equal("qualification-blocked", result.Status);
             Assert.Equal(4, result.ExitCode);
+            Assert.Equal(expectedTask, result.TaskId);
         }
         finally
         {
             if (Directory.Exists(directory))
                 Directory.Delete(directory, recursive: true);
         }
+    }
+
+    [Fact]
+    public void RejectsUnknownSmokeTask()
+    {
+        using WharfLogger logger = WharfLogger.Create(new());
+        var exception = Assert.Throws<SmokeException>(() => new SmokeService().Run(
+            Path.Combine(FindRepositoryRoot(), "smoke", "smoke-tasks"),
+            Path.GetTempPath(), new HostCheckReport([]), logger, "missing"));
+
+        Assert.Contains("smoke task include did not match a task: missing", exception.Message);
+    }
+
+    [Fact]
+    public void SmokeCommandDefaultsToLocalTaskAndJobDirectories()
+    {
+        RootCommand root = CommandTree.Create(new WharfConfiguration());
+        var command = root.Subcommands.Single(item => item.Name == "smoke");
+        var tasks = Assert.IsType<Option<string>>(command.Options.Single(item => item.Name == "--tasks"));
+        var output = Assert.IsType<Option<string>>(command.Options.Single(item => item.Name == "--output-directory"));
+        var parsed = root.Parse(["smoke"]);
+
+        Assert.Empty(parsed.Errors);
+        Assert.Equal(Path.Combine(Directory.GetCurrentDirectory(), "smoke-tasks"), parsed.GetValue(tasks));
+        Assert.Equal(Path.Combine(Directory.GetCurrentDirectory(), "jobs"), parsed.GetValue(output));
     }
 
     [Fact]
@@ -178,7 +207,7 @@ public sealed class SmokeServiceTests
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);
         while (directory is not null &&
-               !Directory.Exists(Path.Combine(directory.FullName, "deep-swe", "smoke-tasks")))
+               !Directory.Exists(Path.Combine(directory.FullName, "smoke", "smoke-tasks")))
             directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException("repository root not found");
     }

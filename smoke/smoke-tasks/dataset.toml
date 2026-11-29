@@ -1,0 +1,15 @@
+# Dataset manifest for Wharf smoke tasks.
+
+[dataset]
+name = "wharf/smoke"
+description = "Wharf smoke dataset."
+authors = []
+keywords = ["smoke-test"]
+
+[[tasks]]
+name = "wharf/smoke-dotnet"
+digest = ""
+
+[[tasks]]
+name = "wharf/smoke-go"
+digest = ""

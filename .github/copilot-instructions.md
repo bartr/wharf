@@ -53,12 +53,13 @@ Wharf documentation lives under `docs/`. Session RPI artifacts belong under
 `.github/tracking/`; keep those artifacts with the repository so decisions and
 validation evidence survive context resets.
 
-DeepSWE tasks, smoke fixtures, raw jobs, and exports live under
-`deep-swe/tasks/`, `deep-swe/smoke-tasks/`, `deep-swe/jobs/`, and
-`deep-swe/data/`. WharfSWE tasks, jobs, and exports remain under `wharf-swe/`.
-Start repository examples at the repository root, then `cd wharf-swe` (or
-`cd deep-swe`) and use the CLI's default suite paths. Do not rewrite pinned
-task payloads, task checksums, or retained run evidence when updating paths.
+DeepSWE tasks, raw jobs, and exports live under `deep-swe/tasks/`,
+`deep-swe/jobs/`, and `deep-swe/data/`. WharfSWE tasks, jobs, and exports remain
+under `wharf-swe/`. Shared smoke fixtures and new smoke jobs live under
+`smoke/smoke-tasks/` and `smoke/jobs/`. Start repository examples at the
+repository root, then `cd smoke` for smoke or `cd wharf-swe` (or `cd deep-swe`)
+for benchmarks and use the CLI's default paths. Do not rewrite pinned task
+payloads, task checksums, or retained run evidence when updating paths.
 
 Session 2's per-run JSON input was superseded by
 `~/.wharf/config.json` operator defaults. `--manifest` is removed.

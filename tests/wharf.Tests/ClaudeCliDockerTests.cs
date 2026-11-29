@@ -22,7 +22,7 @@ public sealed class ClaudeCliDockerTests
         try
         {
             string fixture = Path.GetFullPath(Path.Combine(
-                AppContext.BaseDirectory, "../../../../../wharf-swe/smoke-tasks"));
+                AppContext.BaseDirectory, "../../../../../smoke/smoke-tasks"));
             HarborTask task = Assert.Single(new HarborTaskLoader().Load(fixture),
                 task => task.TaskId == "smoke-dotnet");
             image = await images.PrepareAsync(task, evidence, imageName, copilotVersion: "2.1.241");

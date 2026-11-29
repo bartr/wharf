@@ -63,11 +63,17 @@ execution environments, and automated verification of the resulting code.
   even with `--allow-unsupported-host`.
 - Run smoke test
    ```bash
-   cd wharf-swe
+   cd smoke
    wharf smoke
    ```
+  This defaults to the .NET task; use `wharf smoke --include smoke-go` for
+  the Go task. Smoke evidence stays in `smoke/jobs/`, separate from benchmark
+  jobs. To resume an older smoke run whose retained task path no longer exists,
+  specify `--tasks` with the new `smoke/smoke-tasks` path.
 - Prebuild the docker image cache
    ```bash
+   cd ../wharf-swe
+
    # prebuild help
    wharf prebuild -h
 
@@ -285,6 +291,7 @@ wharf run --cli claude -n 16 -p 12 -k 4
 
 wharf prebuild --cli codex --cli-version latest -p 12
 wharf run --cli codex --cli-version latest -n 16 -p 12 -k 4
+cd ../smoke
 wharf smoke --cli codex --cli-version latest --model gpt-6-luna --effort high
 ```
 
@@ -310,17 +317,15 @@ creating output, contacting a registry, or starting Docker.
 
 ## Running DeepSWE with Wharf
 
-```bash
-# make sure you're in the repoRoot/deep-swe directory
-cd ../deep-swe
-```
-```bash
-# run smoke test
-wharf smoke
-```
+From the repository root:
 
 ```bash
+# run smoke test
+cd smoke
+wharf smoke
+
 # fill the docker cache (113 * 2 images to cache - it takes about 8 min)
+cd ../deep-swe
 wharf prebuild -p 12
 ```
 

@@ -91,6 +91,7 @@ candidates have starting evidence, not a claim that every benefit is measured.
 | [**Compatibility is not capacity**](#wsl-compatibility-is-not-native-linux-capacity) | A working WSL environment need not offer the same practical concurrency as native Linux. | Native Linux with Remote-SSH and host-local Docker adopted; scaling ratios are operator observations, not a matched benchmark. |
 | [**Cloud storage changes preparation capacity**](#cloud-storage-changes-preparation-capacity) | Disk capacity and speed are different constraints; preparation must fit the actual Docker/containerd storage. | Move both storage roots to the data drive and tune `-p` to its latency/throughput; retained failures support the operating lesson. |
 | [**tmux keeps evaluations independent of SSH**](#tmux-keeps-long-running-evaluations-independent-of-ssh) | Separate the evaluation's lifetime from the remote editor and network connection. | Named tmux sessions adopted for on-premises and cloud execution; no accuracy gain claimed. |
+| [**Smoke tests reveal cold and warm preparation**](#smoke-tests-reveal-cold-and-warm-preparation) | A small Harbor task verifies the full path and makes preparation costs visible before a benchmark. | Go and .NET smoke tasks provide reusable end-to-end checks; observed timings illustrate cache reuse. |
 | [**Prebuild warms the real path**](#docker-knowledge-makes-prebuild-warm-the-real-execution-path) | Docker cache knowledge changes what useful preparation must warm. | Prebuild retained; no isolated numerical speedup claimed. |
 | [**DeepSWE variability changes evaluation design**](#understanding-deepswe-variability-changes-evaluation-design) | Repeated outcomes and subset bias require a different mental model from deterministic regression tests. | Retained K=4 distributions and sampling research support full-suite comparisons and a separate .NET canary. |
 | [**An affordable .NET canary**](#enterprise-knowledge-creates-an-affordable-net-canary) | Enterprise coverage and evaluation economics justify a small recurring suite. | WharfSWE adds C# coverage; it complements DeepSWE. |
@@ -652,6 +653,44 @@ on local infrastructure or in the cloud, not a model or scoring change.
 we have not quantified avoided interruptions, saved cost, or throughput gains.
 tmux does not survive a host reboot or replace retained evidence and Wharf's
 resume mechanism for interrupted jobs.
+
+## Smoke tests reveal cold and warm preparation
+
+**Outcome and domain insight.** `wharf smoke` runs one small Harbor-compatible
+task through the actual agent and separate verifier pipeline, providing a
+quick end-to-end check before a larger evaluation. Creating the
+[Go](../smoke/smoke-tasks/smoke-go/task.toml) and
+[.NET](../smoke/smoke-tasks/smoke-dotnet/task.toml) smoke tasks was also
+an early exercise in creating Harbor-compatible tests, not just running them.
+
+**Change and evaluation.** The project lead observed a clean machine spending
+about 44 seconds pulling the base image and another 90 seconds preparing the
+smoke image. A second smoke run on the warm machine started the agent in about
+2 seconds. This makes the cost of cold preparation and the value of reusing
+cached work tangible:
+
+```bash
+cd smoke
+wharf smoke
+wharf smoke
+cd ../wharf-swe
+wharf prebuild -p 12
+```
+
+**Decision and reuse.** Smoke checks the end-to-end path; prebuild then warms
+the normal WharfSWE suite's 14 agent and 14 verifier preparation paths before
+a benchmark. Smoke defaults to .NET; `wharf smoke --include smoke-go` selects
+the Go task. Smoke results stay in `smoke/jobs/`, separate from benchmark jobs.
+`-p 12` allows up to 12 preparations at a time; tune it to the
+host's storage capacity. Cache reuse and preparation concurrency are distinct:
+smoke itself uses P=1, so its cold-versus-warm comparison demonstrates caching,
+not a measured effect of increasing P.
+
+**Evidence boundary.** Smoke is intended as a roughly under-two-minute
+end-to-end verification when warm, not a guaranteed deadline. The observed
+cold preparation stages alone total about 134 seconds, before agent execution
+and verification. These are operator observations, not a controlled benchmark;
+timings depend on the host, network, cache state, and agent.
 
 ## Docker knowledge makes prebuild warm the real execution path
 

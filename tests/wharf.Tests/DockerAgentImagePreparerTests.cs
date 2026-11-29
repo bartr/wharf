@@ -203,7 +203,7 @@ public sealed class DockerAgentImagePreparerTests
     {
         string dockerfile = Path.Combine(
             FindRepositoryRoot(),
-            "deep-swe",
+            "smoke",
             "smoke-tasks",
             "smoke-go",
             "environment",

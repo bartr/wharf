@@ -338,7 +338,8 @@ public sealed class WharfAppTests
             int exitCode = await WharfApp.RunAsync([
                 "run",
                 "-v",
-                "--tasks", Path.Combine(FindRepositoryRoot(), "deep-swe", "smoke-tasks"),
+                "--tasks", Path.Combine(FindRepositoryRoot(), "smoke", "smoke-tasks"),
+                "--include", "smoke-go",
                 "--output-directory", relativeOutput
             ]);
 
@@ -403,7 +404,7 @@ public sealed class WharfAppTests
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);
         while (directory is not null &&
-               !Directory.Exists(Path.Combine(directory.FullName, "deep-swe", "smoke-tasks")))
+               !Directory.Exists(Path.Combine(directory.FullName, "smoke", "smoke-tasks")))
             directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException("repository root not found");
     }
