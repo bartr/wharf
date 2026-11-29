@@ -130,3 +130,14 @@ containerd --config /etc/containerd/config.toml config dump > /dev/null
 
 # [re]start containerd and docker
 systemctl restart containerd.service docker.service
+
+if [ -d "/home/bartr/.oh-my-zsh/completions" ]; then
+    docker completion zsh > /home/bartr/.oh-my-zsh/completions/_docker
+fi
+
+cd /home/bartr/wharf || exit 1
+
+# build wharf
+dotnet build
+
+chown -R bartr:bartr /home/bartr
