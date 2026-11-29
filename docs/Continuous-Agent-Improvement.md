@@ -79,37 +79,40 @@ a revised assumption, or an actionable finding for a product team.
 Start here, then follow the links for evidence and limitations. Research
 candidates have starting evidence, not a claim that every benefit is measured.
 
-| Case | Insight or research direction | Evidence / decision |
-|---|---|---|
-| [**HVE: why the journey started**](#hve-why-this-journey-started) | More guidance is a hypothesis to test, not automatic proof of better engineering. | Retain useful discipline in a smaller skills subset; comparison limits remain. |
-| [**Skills pay dividends twice**](#skills-paid-dividends-in-development-and-again-in-reuse) | Structured development records make the reasoning and lessons reusable. | Workflow adopted; causal productivity gains are not established. |
-| [**Repositories generate engineering knowledge**](#repository-evidence-becomes-transferable-engineering-knowledge) | Turn retained decisions, failures, and validation into lessons and exercises, not just software. | This case-study record and fe-core's evidence-derived Wharf knowledge pack are delivered; learning effectiveness remains unmeasured. |
-| [**Subscription-aware batching**](#subscription-aware-batch-execution) | Quota windows are an engineering constraint; retain progress and continue after a reset. | Implemented, with Claude batching and Codex rejection/recovery evidence. |
-| [**A Copilot-capable evaluation harness**](#from-an-evaluation-need-to-a-copilot-capable-harness) | Build the harness around the configuration that needs evaluation. | Working platform, not an isolated model-quality improvement. |
-| [**Execution versus preparation pressure**](#systems-knowledge-separates-execution-from-preparation-pressure) | Separate task concurrency from preparation concurrency to control resource pressure. | Independent N/P controls retained. |
-| [**Task ordering serves the operator**](#evaluation-know-how-makes-task-ordering-serve-the-operator) | Longest-first targets the completion tail; shortest-first targets early feedback. | Both policies implemented; timing gains are not yet measured. |
-| [**Compatibility is not capacity**](#wsl-compatibility-is-not-native-linux-capacity) | A working WSL environment need not offer the same practical concurrency as native Linux. | Native Linux with Remote-SSH and host-local Docker adopted; scaling ratios are operator observations, not a matched benchmark. |
-| [**Cloud storage changes preparation capacity**](#cloud-storage-changes-preparation-capacity) | Disk capacity and speed are different constraints; preparation must fit the actual Docker/containerd storage. | Move both storage roots to the data drive and tune `-p` to its latency/throughput; retained failures support the operating lesson. |
-| [**tmux keeps evaluations independent of SSH**](#tmux-keeps-long-running-evaluations-independent-of-ssh) | Separate the evaluation's lifetime from the remote editor and network connection. | Named tmux sessions adopted for on-premises and cloud execution; no accuracy gain claimed. |
-| [**Smoke tests reveal cold and warm preparation**](#smoke-tests-reveal-cold-and-warm-preparation) | A small Harbor task verifies the full path and makes preparation costs visible before a benchmark. | Go and .NET smoke tasks provide reusable end-to-end checks; observed timings illustrate cache reuse. |
-| [**Prebuild warms the real path**](#docker-knowledge-makes-prebuild-warm-the-real-execution-path) | Docker cache knowledge changes what useful preparation must warm. | Prebuild retained; no isolated numerical speedup claimed. |
-| [**DeepSWE variability changes evaluation design**](#understanding-deepswe-variability-changes-evaluation-design) | Repeated outcomes and subset bias require a different mental model from deterministic regression tests. | Retained K=4 distributions and sampling research support full-suite comparisons and a separate .NET canary. |
-| [**An affordable .NET canary**](#enterprise-knowledge-creates-an-affordable-net-canary) | Enterprise coverage and evaluation economics justify a small recurring suite. | WharfSWE adds C# coverage; it complements DeepSWE. |
-| [**HydraFusion dogfooding and its long tail**](#the-canary-exposes-hydrafusions-long-tail) | Product use and evaluations expose slow trials that averages conceal and inform model selection. | Dogfooded HydraFusion, escalated the tail, then returned to GPT-6.1-Sol for quality and price-performance; no completed fix claimed. |
-| [**Auto becomes a learning opportunity**](#auto-turns-a-disappointing-result-into-a-learning-opportunity) | A disappointing configuration result can produce actionable product feedback. | Learning and partnership, not a universal routing conclusion. |
-| [**Models and harnesses challenge assumptions**](#evaluation-revises-assumptions-about-models-and-harnesses) | Evaluate model, harness, and skills together rather than rely on prestige or recency. | Configuration-specific observations, not universal rankings. |
-| [**Product partnership**](#product-partnership-a-key-outcome) | Reproducible findings create a feedback path into product engineering and customer engagement. | Relationship and enablement delivered; MSBench inclusion remains ongoing. |
-| [**Tool and subagent economics**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | A historical pilot traded a small pass-rate decrease for substantially lower cost without delegation. Investigate when delegation earns its additional cost and latency. | Research candidate. |
-| [**Agent-free baselines**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | No-op and oracle runs separate infrastructure overhead and verifier validity from model capability. Quantify how they improve diagnosis or avoid unnecessary paid runs. | Research candidate. |
-| [**Evaluator quality**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | Replace identifier checks and prompt mimicry with executable behavior and regression tests. Trace how evaluator revisions change what a passing result actually establishes. | Research candidate. |
-| [**Package-manager recursion**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | A HOME directory inside the project caused pnpm staging to rediscover project policy recursively. Show how live evidence overturned an initially plausible environment-variable fix. | Research candidate. |
-| [**Container isolation and ownership**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | Explicit container lifecycles and evidence copying replaced host bind mounts. Investigate the permission, isolation, and cleanup benefits without assuming a measured caching speedup. | Research candidate. |
-| [**Retry only the failed boundary**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | Verifier-only retries preserve the completed agent's patch instead of rerunning expensive work. Quantify avoided agent execution while retaining honest retry and cost accounting. | Research candidate. |
-| [**Effective configuration, not labels**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | CLI drift and off-model subagents can make similarly labeled runs different experiments. Trace actual settings and their implications for trustworthy comparisons. | Research candidate. |
-| [**Execute the packaged product**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | Running an extracted Debian package caught missing runtime files that metadata and checksum checks missed. Document how validating the deliverable changed release qualification. | Research candidate. |
-| [**Cloud-aware preflight**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | An Azure data disk exposed the error of checking root-volume space instead of Docker's actual filesystem. Show how deployment knowledge corrected the probe without weakening safety thresholds. | Research candidate. |
-| [**Failure evidence and scoring discipline**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) | Lost logs and incomplete costs limit learning; post-result exclusions can distort conclusions. Trace how durable failure records and predeclared scoring rules improved auditability. | Research candidate. |
-| [**Quota-aware economics**](#research-opportunity-quota-aware-economics) | Compare subscription and usage-priced execution, measuring quality, allowance utilization, waiting, and operator effort. Keep actual charges separate from API-equivalent estimates. | Research proposal; savings are not yet measured. |
+### Developed cases
+
+- [**HVE: why the journey started**](#hve-why-this-journey-started) — Test whether more guidance improves engineering, then retain useful discipline in a smaller skills subset.
+- [**Skills pay dividends twice**](#skills-paid-dividends-in-development-and-again-in-reuse) — Structured development records make reasoning and lessons reusable.
+- [**Repositories generate engineering knowledge**](#repository-evidence-becomes-transferable-engineering-knowledge) — Turn retained decisions, failures, and validation into lessons and exercises.
+- [**Subscription-aware batching**](#subscription-aware-batch-execution) — Retain benchmark progress and continue after a quota reset.
+- [**A Copilot-capable evaluation harness**](#from-an-evaluation-need-to-a-copilot-capable-harness) — Build the harness around the configuration that needs evaluation.
+- [**Execution versus preparation pressure**](#systems-knowledge-separates-execution-from-preparation-pressure) — Control task execution and resource-intensive preparation independently.
+- [**Task ordering serves the operator**](#evaluation-know-how-makes-task-ordering-serve-the-operator) — Choose longest-first for the completion tail or shortest-first for early feedback.
+- [**Compatibility is not capacity**](#wsl-compatibility-is-not-native-linux-capacity) — A working WSL environment need not provide the same practical concurrency as native Linux.
+- [**Cloud storage changes preparation capacity**](#cloud-storage-changes-preparation-capacity) — Match Docker storage and preparation concurrency to capacity and I/O performance.
+- [**tmux keeps evaluations independent of SSH**](#tmux-keeps-long-running-evaluations-independent-of-ssh) — Separate an evaluation's lifetime from the remote editor and network connection.
+- [**Smoke tests reveal cold and warm preparation**](#smoke-tests-reveal-cold-and-warm-preparation) — A small Harbor task checks the full path and makes cache reuse tangible.
+- [**Prebuild warms the real path**](#docker-knowledge-makes-prebuild-warm-the-real-execution-path) — Verify that preparation warms the agent and verifier caches actually used.
+- [**DeepSWE variability changes evaluation design**](#understanding-deepswe-variability-changes-evaluation-design) — Repeated outcomes and subset bias call for full-suite comparisons and a separate canary.
+- [**An affordable .NET canary**](#enterprise-knowledge-creates-an-affordable-net-canary) — WharfSWE adds enterprise C# coverage as a small complement to DeepSWE.
+- [**HydraFusion dogfooding and its long tail**](#the-canary-exposes-hydrafusions-long-tail) — Product use and evaluations expose slow trials that averages conceal and inform model selection.
+- [**Auto becomes a learning opportunity**](#auto-turns-a-disappointing-result-into-a-learning-opportunity) — A disappointing configuration result can produce actionable product feedback.
+- [**Models and harnesses challenge assumptions**](#evaluation-revises-assumptions-about-models-and-harnesses) — Evaluate model, harness, and skills together rather than rely on prestige or recency.
+- [**Product partnership**](#product-partnership-a-key-outcome) — Reproducible findings create a feedback path into product engineering and customer engagement.
+
+### Research candidates
+
+- [**Tool and subagent economics**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Investigate when delegation earns its additional cost and latency.
+- [**Agent-free baselines**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Quantify how no-op and oracle runs improve diagnosis or avoid unnecessary paid runs.
+- [**Evaluator quality**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Trace how executable behavior and regression tests change what a passing result establishes.
+- [**Package-manager recursion**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Show how live evidence overturned a plausible fix for pnpm staging recursion.
+- [**Container isolation and ownership**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Investigate the permission, isolation, and cleanup benefits of explicit container lifecycles.
+- [**Retry only the failed boundary**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Quantify agent execution avoided by verifier-only retries.
+- [**Effective configuration, not labels**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Trace CLI drift and off-model subagents to understand their effects on comparisons.
+- [**Execute the packaged product**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Document how running the extracted package changed release qualification.
+- [**Cloud-aware preflight**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Show how deployment knowledge corrected the Docker filesystem capacity probe.
+- [**Failure evidence and scoring discipline**](../.github/tracking/2026-11-25-continuous-improvement-candidates-research.md#additional-candidates-worth-keeping) — Trace how durable failure records and predeclared scoring rules improved auditability.
+- [**Quota-aware economics**](#research-opportunity-quota-aware-economics) — Compare subscription and usage-priced execution while keeping actual charges separate from API-equivalent estimates.
 
 ### Changes we did not keep
 
@@ -122,7 +125,9 @@ proposed and never adopted. Removing complexity is also an improvement decision.
 | [**Per-run configuration manifests**](#run-configuration-remove-per-run-manifests-keep-useful-defaults) | Another per-run authoring, validation and precedence surface added unnecessary complexity. | Replace run manifests with user defaults; preserve effective configuration, task checksums and immutable resume policy. |
 | [**CLI-version environment variables**](#cli-version-environment-variables-a-completed-correction) | A generic ambient pin could carry one provider's version into another provider's invocation. | Reject retired variables; use an explicit flag or selected-provider latest and retain effective version identity. |
 
-## HVE: why this journey started
+## Case details
+
+### HVE: why this journey started
 
 **Outcome and domain insight.** The original purpose of the journey was to
 evaluate whether HVE improves engineering outcomes. More guidance consumes
@@ -169,9 +174,9 @@ integration. HVE-derived skills used to develop Wharf and guidance supplied to
 a benchmark agent are distinct uses; success in one does not prove the other
 effective. The ongoing HVE reduction work has no measured outcome here.
 
-## Skills paid dividends in development and again in reuse
+### Skills paid dividends in development and again in reuse
 
-### How we developed Wharf
+#### How we developed Wharf
 
 Wharf's development used skills to turn domain knowledge into explicit
 requirements, bounded work, research, plans, implementation, and review.
@@ -195,7 +200,7 @@ transfer practices to other work. This is an observed reuse of the artifacts,
 not a controlled estimate of how much faster or cheaper the skills made
 development.
 
-### The improvement hypothesis
+#### The improvement hypothesis
 
 The batch specification already defined precise counting, recovery, and
 measurement rules. Reviewing its live execution exposed a useful distinction:
@@ -207,7 +212,7 @@ The hypothesis is that making this distinction explicit in our existing
 engineering skills will improve framing, evaluation planning, and the accuracy
 of completion claims without adding another document-heavy workflow.
 
-### The targeted change
+#### The targeted change
 
 Added a [shared evaluation contract](../.github/skills/evaluation-contract.md)
 with six parts: **outcome, evidence, hypothesis, evaluation, decision, and
@@ -225,7 +230,7 @@ log templates so generated artifacts preserve the contract. Installation
 metadata records these as local customizations; this does not change the
 upstream skills repository.
 
-### What stays invariant
+#### What stays invariant
 
 - Source provenance and explicit assumptions remain mandatory.
 - Unknown baselines stay unknown; no invented savings, rankings, or numerical
@@ -236,7 +241,7 @@ upstream skills repository.
   or paid benchmark is required just because this contract exists.
 - Readiness, demonstrated benefit, and release status remain separate decisions.
 
-### Evaluation and learning
+#### Evaluation and learning
 
 The immediate evaluation checks that the contract flows through the existing
 skills and templates, local links and installation hashes are consistent,
@@ -262,7 +267,7 @@ It is not a retrospective claim that the
 original implementation was defective or that this guidance has already
 produced a measured productivity gain.
 
-## Repository evidence becomes transferable engineering knowledge
+### Repository evidence becomes transferable engineering knowledge
 
 **Outcome and domain insight.** An AI-assisted repository can produce more than
 working code. If decisions, alternatives, failures, and validation stay with
@@ -308,9 +313,9 @@ is not equivalent to operating a failed benchmark and making a sound recovery
 decision. Pair study with bounded practice and evaluate learning separately.
 Pinned historical examples also require context when current behavior changes.
 
-## Subscription-aware batch execution
+### Subscription-aware batch execution
 
-### The user problem and the domain insight
+#### The user problem and the domain insight
 
 Claude Code and Codex users can have time-windowed subscription allowances.
 A fixed benchmark may require more work than fits into the available window.
@@ -323,7 +328,7 @@ An execution session admits only as much new work as the user chooses.
 This pattern is relevant to other time-based quotas, although provider-specific
 quota recognition must be implemented and verified rather than assumed.
 
-### Applying the evaluation loop
+#### Applying the evaluation loop
 
 | Slide stage | Application in Wharf |
 |---|---|
@@ -333,7 +338,7 @@ quota recognition must be implemented and verified rather than assumed.
 | **Evaluate and compare** | Check batch budgets, identities, retained evidence, pending counts, and read-only continuation plans; retain ordinary failed trials rather than rerunning them until they pass. |
 | **Keep the improvement** | Make batching a supported workflow and monitor live runs for accounting, recovery, and quota-handling defects. |
 
-### What changed, and what did not
+#### What changed, and what did not
 
 - **Bounded work:** `-b` limits newly admitted logical trials, not concurrency,
   passing results, or attempts per task.
@@ -351,7 +356,7 @@ quota recognition must be implemented and verified rather than assumed.
 
 See the [batch requirements](batched-runs-prd.md) for the complete contract.
 
-### Live evidence: Claude Opus 5.5
+#### Live evidence: Claude Opus 5.5
 
 Inspection on November 25, 2026 covered the
 [Claude Code 2.1.332 run](../wharf-swe/jobs/claude-claude-opus-5-5-default-2.1.332/all-1)
@@ -381,7 +386,7 @@ ended `completed`. No quota signals or rejected executions were recorded.
 The [completed export validation](../.github/tracking/2026-11-25-claude-332-analytics.md)
 reconciles all 56 results and their retained evidence.
 
-### Subscription observations
+#### Subscription observations
 
 The operator recorded the following in
 [Quota Aware Economics](QuotaAwareEconomics.md):
@@ -400,7 +405,7 @@ not the cost of this one run. The export's $26.011176 in retained Claude USD
 usage telemetry is also not an allocation of subscription fees; keep those
 different accounting bases separate.
 
-### What the evidence supports
+#### What the evidence supports
 
 **Verified:** bounded batching, retention of completed results, no duplicate
 admissions, all 56 terminal results, and completion of the unchanged experiment
@@ -412,7 +417,7 @@ signal or a controlled estimate of economic savings. The first session was
 deliberately stopped at 99% usage, so no quota-stop event was expected.
 Earlier exhausted-quota testing is separate evidence.
 
-### Live evidence: Codex quota rejection and recovery
+#### Live evidence: Codex quota rejection and recovery
 
 The retained [Codex quota validation record](../.github/tracking/2026-11-18-codex-quota-apostrophe-changes.md)
 documents an operator-initiated `-b 1` invocation under exhausted quota:
@@ -436,7 +441,7 @@ There is no controlled before/after estimate of engineering time saved, cost
 reduction, or accuracy improvement. Those benefits should not be quantified
 from this observation alone.
 
-### Research opportunity: quota-aware economics
+#### Research opportunity: quota-aware economics
 
 Batching suggests a further hypothesis: fitting engineering work into
 subscription quota windows may improve utilization of allowances users already
@@ -446,7 +451,7 @@ actual subscription spend, useful completions, waiting across resets, and
 operator effort; API-equivalent token costs must remain separate from actual
 charges.
 
-### Leadership implication and next evaluation
+#### Leadership implication and next evaluation
 
 This is a concrete example of **human domain expertise improving the harness**.
 The limitation was not a model's reasoning capability; it was a mismatch between
@@ -464,7 +469,7 @@ actual charges, waiting, and useful completions.
 Success means no starts after the quota latch, no accepted interrupted trials,
 no duplicated completed work, and completion with unchanged scoring.
 
-## From an evaluation need to a Copilot-capable harness
+### From an evaluation need to a Copilot-capable harness
 
 **Outcome and domain insight.** The project began with a need to evaluate HVE
 and coding-agent configurations, not a desire to build another runner.
@@ -488,7 +493,7 @@ The original motivation is the project lead's account, not a universal claim
 that Pier cannot support Copilot. A matched throughput comparison is still
 needed to quantify the Pier-to-Wharf scaling gain.
 
-## Systems knowledge separates execution from preparation pressure
+### Systems knowledge separates execution from preparation pressure
 
 **Outcome and domain insight.** More concurrent engineering work need not
 require one CPU per agent. Long-running commands and bursty Docker/image/
@@ -511,7 +516,7 @@ admission setting, not proof of a universal 2x throughput gain. A 56-trial
 WharfSWE run configured at N=64 also cannot prove 64 simultaneous executions.
 The outcome here is an evidenced operating point, not improved model accuracy.
 
-## Evaluation know-how makes task ordering serve the operator
+### Evaluation know-how makes task ordering serve the operator
 
 **Outcome and domain insight.** Evaluation tasks do not take equal time.
 Starting historically long tasks late can leave a few stragglers running after
@@ -542,7 +547,7 @@ establish the mechanism; they do not quantify a wall-clock improvement.
 Early results from short tasks are also not a representative whole-suite
 quality estimate.
 
-## WSL compatibility is not native Linux capacity
+### WSL compatibility is not native Linux capacity
 
 **Outcome and domain insight.** Wharf runs successfully in WSL; compatibility
 was not the problem. According to the project lead's testing, WSL introduced
@@ -582,7 +587,7 @@ inspected records; do not attribute all WSL overhead to Docker Desktop.
 The [evidence note](../.github/tracking/2026-11-26-wsl-native-linux-evidence.md)
 records search scope and the conditions a future comparison must retain.
 
-## Cloud storage changes preparation capacity
+### Cloud storage changes preparation capacity
 
 **Outcome and domain insight.** The project lead reports that our first cloud
 VMs had very fast local NVMe drives. Other VMs combined small boot disks with
@@ -623,7 +628,7 @@ and the adopted controls, not a universal network-disk limit or a measured
 NVMe speedup. No single P value is established for every cloud VM, and moving
 storage or limiting preparation does not guarantee that all build errors vanish.
 
-## tmux keeps long-running evaluations independent of SSH
+### tmux keeps long-running evaluations independent of SSH
 
 **Outcome and domain insight.** Long-running evaluations should not depend on
 an uninterrupted editor or SSH connection. We use VS Code Remote-SSH to work
@@ -654,7 +659,7 @@ we have not quantified avoided interruptions, saved cost, or throughput gains.
 tmux does not survive a host reboot or replace retained evidence and Wharf's
 resume mechanism for interrupted jobs.
 
-## Smoke tests reveal cold and warm preparation
+### Smoke tests reveal cold and warm preparation
 
 **Outcome and domain insight.** `wharf smoke` runs one small Harbor-compatible
 task through the actual agent and separate verifier pipeline, providing a
@@ -692,7 +697,7 @@ cold preparation stages alone total about 134 seconds, before agent execution
 and verification. These are operator observations, not a controlled benchmark;
 timings depend on the host, network, cache state, and agent.
 
-## Docker knowledge makes prebuild warm the real execution path
+### Docker knowledge makes prebuild warm the real execution path
 
 **Outcome and domain insight.** Cold and warm benchmarks are different
 starting conditions. A successful build command does not prove that the next
@@ -716,7 +721,7 @@ why this mattered operationally; no isolated numerical cold/warm speedup is
 claimed here. Prebuild cannot precompile an unknown patch or warm every
 transient application cache.
 
-## Understanding DeepSWE variability changes evaluation design
+### Understanding DeepSWE variability changes evaluation design
 
 **Outcome and domain insight.** Most traditional regression tests aim to produce
 the same result for the same code and environment. An LLM evaluation also tests
@@ -763,7 +768,7 @@ must not automatically be attributed to randomness instead of systematic
 model, harness, version, or environment differences. The canary is also
 variable and cannot establish whole-DeepSWE quality or replace broader testing.
 
-## Enterprise knowledge creates an affordable .NET canary
+### Enterprise knowledge creates an affordable .NET canary
 
 **Outcome and domain insight.** DeepSWE covers Go, Python, TypeScript,
 JavaScript, and Rust, but not .NET or Java. Enterprise engineering needs
@@ -787,7 +792,7 @@ these observations, not comparable accuracy or an isolated speedup. WharfSWE
 adds .NET coverage; Java remains a coverage gap. A canary complements rather
 than replaces broader evaluation.
 
-## The canary exposes HydraFusion's long tail
+### The canary exposes HydraFusion's long tail
 
 **Outcome and domain insight.** Strong pass rates and reasonable averages can
 conceal slow outliers. Enterprise users also care about predictability and
@@ -837,7 +842,7 @@ exception categories. A latency tail is not by itself a diagnosed routing
 defect, and an escalation is not a completed fix. A controlled before/after
 evaluation is needed to establish any resulting improvement.
 
-## Auto turns a disappointing result into a learning opportunity
+### Auto turns a disappointing result into a learning opportunity
 
 **Outcome and domain insight.** Automatic selection should be tested against
 the engineering workload, not assumed to select an effective configuration.
@@ -867,7 +872,7 @@ collaboration chronology is attributed to the project lead. Auto's per-trial
 selected models were not retained, so the evidence cannot distinguish routing,
 model capability, effort, or their interactions as the cause.
 
-## Evaluation revises assumptions about models and harnesses
+### Evaluation revises assumptions about models and harnesses
 
 **Outcome and domain insight.** Neither "Claude is best" nor "the newest model
 is best" is a sufficient selection rule. Evaluate the configuration's quality,
@@ -902,13 +907,13 @@ actual versions span 2.1.220-2.1.222 despite the filename; historical
 Opus figures differ from the current exports; the numbers above use the
 retained rows and costed denominators, not a mixture of reporting snapshots.
 
-## What did not work: complexity must earn its place
+### What did not work: complexity must earn its place
 
 The loop is not a mechanism for justifying every idea we implement. "Keep the
 improvement" also means revising or removing a change that does not demonstrate
 useful value. A rejected hypothesis is reusable knowledge, not wasted work.
 
-### Container CPU controls: remove a plausible hypothesis without useful benefit
+#### Container CPU controls: remove a plausible hypothesis without useful benefit
 
 We thought `--container-cpus` would make concurrent execution more predictable
 and improve resource use. The project lead's assessment of the experiments
@@ -932,7 +937,7 @@ This is an implemented simplification based on the negative operating finding,
 not a quantified performance gain. The reusable lesson is that understanding
 the domain also tells us which controls to remove, not just which ones to add.
 
-### Run configuration: remove per-run manifests, keep useful defaults
+#### Run configuration: remove per-run manifests, keep useful defaults
 
 `--manifest` offered structured, reusable configuration, but it also introduced
 another per-run authoring, validation, and precedence surface. We removed that
@@ -957,7 +962,7 @@ This is a simplification judgment, not evidence of measured performance or
 productivity improvement. Historical task payloads and run evidence remain unchanged;
 Harbor and analytics manifests are unrelated and remain supported.
 
-### CLI-version environment variables: a completed correction
+#### CLI-version environment variables: a completed correction
 
 A CLI version depends on which CLI is selected. A generic ambient version pin
 can carry a Copilot version into a Claude Code or Codex invocation. The
@@ -969,28 +974,7 @@ migration guidance rather than silently ignoring a mismatched pin.
 provider's `latest`. Neither user config nor environment variables pin it.
 Exact effective version identity remains part of the retained experiment.
 
-## Leadership implications
-
-The slide's loop has value beyond an individual agent:
-
-- **Expertise chooses the experiment.** Quota windows, Docker behavior,
-  systems capacity, and enterprise language needs define useful targets.
-- **Evaluation improves expertise.** HVE, Auto, and model-harness comparisons
-  revise assumptions about what actually helps.
-- **Skills make the learning reusable.** Requirements, research, review, and
-  retained evidence support both delivery and later discovery of its value.
-- **Complexity must earn its place.** Preserve negative findings and retire
-  low-value controls; a plausible hypothesis does not justify keeping a feature.
-- **Reuse has several forms.** A platform feature, an operating policy, an
-  improved skill, or an actionable product-team finding can each move the
-  system forward.
-
-The recommended practice is to retain the conditions, evidence, decision, and
-learning together. Keep demonstrated improvements; revise weak assumptions;
-evaluate proposed fixes before claiming their benefit. This turns the slide
-from a presentation into a repeatable engineering practice.
-
-## Product partnership: a key outcome
+### Product partnership: a key outcome
 
 Sharing reproducible findings established the relationship with GitHub's
 Performance Engineering team. It connects our evaluation work to product
@@ -1015,6 +999,27 @@ WharfSWE tests in MSBench, and a scalable feedback path into GitHub Copilot
 engineering. These relationship milestones reflect the project lead's update;
 delivered enablement, willingness to participate, and ongoing benchmark work
 are distinct outcomes.
+
+## Leadership implications
+
+The slide's loop has value beyond an individual agent:
+
+- **Expertise chooses the experiment.** Quota windows, Docker behavior,
+  systems capacity, and enterprise language needs define useful targets.
+- **Evaluation improves expertise.** HVE, Auto, and model-harness comparisons
+  revise assumptions about what actually helps.
+- **Skills make the learning reusable.** Requirements, research, review, and
+  retained evidence support both delivery and later discovery of its value.
+- **Complexity must earn its place.** Preserve negative findings and retire
+  low-value controls; a plausible hypothesis does not justify keeping a feature.
+- **Reuse has several forms.** A platform feature, an operating policy, an
+  improved skill, or an actionable product-team finding can each move the
+  system forward.
+
+The recommended practice is to retain the conditions, evidence, decision, and
+learning together. Keep demonstrated improvements; revise weak assumptions;
+evaluate proposed fixes before claiming their benefit. This turns the slide
+from a presentation into a repeatable engineering practice.
 
 ## Close the loop
 
