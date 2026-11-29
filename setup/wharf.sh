@@ -4,7 +4,7 @@ set -euo pipefail
 cd $HOME/wharf || { echo "Failed to change directory to $HOME/wharf"; exit 1; }
 
 if [ -d "$HOME/.oh-my-zsh/completions" ]; then
-    docker completion zsh > $HOME/.oh-my-zsh/completions/docker
+    docker completion zsh > $HOME/.oh-my-zsh/completions/_docker
 fi
 
 # build wharf
