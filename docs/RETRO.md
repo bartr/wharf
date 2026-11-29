@@ -137,7 +137,7 @@ retained evidence; and review separated completed work from accepted outcomes.
 The artifacts made it possible to revise a conclusion without losing why the
 earlier decision had appeared reasonable.
 
-On November 25, a TLT CVP's Microsoft Ignite slide, "Continuous agent
+On November 25, Milena's Microsoft Ignite slide, "Continuous agent
 improvement with evaluations," supplied a useful new framing. The attribution
 and presentation timing come from the project lead. Rather than treating it
 as a new methodology to impose wholesale, the team mapped it onto the workflow
@@ -623,7 +623,7 @@ at this review; the changes below are not a new release-qualification claim.
   36 accepted trials, no duplicate admissions, and 20 pending slots. The
   operator stopped at 99% usage, so this snapshot proves bounded continuity,
   not a Claude quota-stop event or post-reset completion.
-* The Ignite slide prompted the
+* Milena's Ignite slide prompted the
   [evaluation-guidance update](../.github/tracking/2026-11-25-evaluation-guidance-plan.md)
   and the [continuous system improvement record](Continuous-Agent-Improvement.md).
   The existing workflow was revised and reused instead of replaced.
@@ -873,7 +873,7 @@ what was surprising and what should be done differently in the next session.
 
 - Development checkpoint (`1.7.0`): Skills paid dividends twice: first by
   structuring delivery, then by leaving the evidence needed to identify and
-  reuse its value when the Ignite slide supplied a new framing. Keep the
+  reuse its value when Milena's Ignite slide supplied a new framing. Keep the
   outcome, evidence, hypothesis, evaluation, decision, and learning in the
   existing artifacts. Distinguish observed reuse from an unmeasured
   productivity claim, and distinguish a development version from a qualified

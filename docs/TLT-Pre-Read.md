@@ -6,7 +6,7 @@ reusable evaluation practice. That relationship did not previously exist in
 Frontier Co and is key to turning independent findings into product feedback
 and joint customer engagement.
 
-The TLT's Ignite slide, "Continuous agent improvement with evaluations,"
+Milena's Ignite slide, "Continuous agent improvement with evaluations,"
 helped us recognize a full-circle story: evaluate HVE, slim it into skills,
 build Wharf, learn from its operation, and feed the learning back into the
 skills. The method improves systems and expertise, not only agents.
@@ -77,7 +77,7 @@ path into GitHub Copilot engineering.
 - Rerun the HVE tests on the first HVE release in 2027 to evaluate the updated
   guidance against the baseline.
 - Work with the HVE team to incorporate the skills changes we adapted from
-  the Ignite slide: **outcome, evidence, hypothesis, evaluation, decision, and
+  Milena's Ignite slide: **outcome, evidence, hypothesis, evaluation, decision, and
   learning**.
 
 ## TLT discussion and ask
@@ -85,6 +85,6 @@ path into GitHub Copilot engineering.
 1. Help identify customer/partner opportunities for joint engagement with
    GitHub's Performance Engineering team.
 2. Is there an opportunity to use Wharf as a working example of the approach
-   recommended in the Ignite slide?
+   recommended in Milena's Ignite slide?
 3. Is there an opportunity to research quota-aware economics as engineering
    shifts from interactive chat to longer-running agent work?

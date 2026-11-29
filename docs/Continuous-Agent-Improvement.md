@@ -2,9 +2,9 @@
 
 # Continuous System Improvement with Evaluations: Wharf
 
-The slide uses "agent"; we believe the method is broader. Wharf is a harbor
-evaluation platform that demonstrates the loop improves expertise, software,
-harnesses, skills, and operating practices.
+Milena's Ignite slide uses "agent"; we believe the method is broader. Wharf is
+a harbor evaluation platform that demonstrates the loop improves expertise,
+software, harnesses, skills, and operating practices.
 
 ## Executive takeaway
 
@@ -1028,7 +1028,7 @@ from a presentation into a repeatable engineering practice.
 - Rerun the HVE tests on the first HVE release in 2027 to evaluate the updated
   guidance against the baseline.
 - Work with the HVE team to incorporate the skills changes we adapted from
-  the Ignite slide: **outcome, evidence, hypothesis, evaluation, decision, and
+  Milena's Ignite slide: **outcome, evidence, hypothesis, evaluation, decision, and
   learning**.
 
 ## TLT discussion and ask
@@ -1036,7 +1036,7 @@ from a presentation into a repeatable engineering practice.
 1. Help identify customer/partner opportunities for joint engagement with
    GitHub's Performance Engineering team.
 2. Is there an opportunity to use Wharf as a working example of the approach
-   recommended in the Ignite slide?
+   recommended in Milena's Ignite slide?
 3. Is there an opportunity to research quota-aware economics as engineering
    shifts from interactive chat to longer-running agent work?
 
