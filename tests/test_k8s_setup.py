@@ -31,9 +31,14 @@ KUBECTL = """#!/usr/bin/env bash
 echo "kubectl $*" >> "$CALLS"
 if [[ $3 == config && $4 == view ]]; then
   if [[ -f $2 ]]; then jq -c . "$2"; else echo '{}'; fi
-elif [[ $3 == get && $4 == nodes && $6 == json ]]; then
+elif [[ $3 == config && $4 == rename-context ]]; then
+  if [[ ${RENAME_STATUS:-0} != 0 ]]; then exit "$RENAME_STATUS"; fi
+  jq '.contexts |= map(if .name == "k3d-wharf" then .name = "wharf" else . end) |
+      if ."current-context" == "k3d-wharf" then ."current-context" = "wharf" else . end' "$2" > "$2.tmp"
+  mv "$2.tmp" "$2"
+elif [[ $4 == get && $5 == nodes && $7 == json ]]; then
   echo "$NODE_JSON"
-elif [[ $3 == wait ]]; then
+elif [[ $4 == wait ]]; then
   exit "${WAIT_STATUS:-0}"
 fi
 """
@@ -112,15 +117,17 @@ class K8sSetupTests(unittest.TestCase):
         self.assertTrue((self.home / ".local/bin/k3d").is_file())
         self.assertTrue((self.home / ".local/bin/kubectl").is_file())
         self.assertIn('"name": "other"', self.config.read_text())
-        self.assertIn('"current-context": "k3d-wharf"', self.config.read_text())
+        self.assertIn('"current-context": "wharf"', self.config.read_text())
         self.assertEqual(self.config.stat().st_mode & 0o777, 0o600)
         self.assertEqual(original_config.read_text(), "unchanged")
         calls = self.calls.read_text()
         self.assertIn("--servers 1 --agents 0", calls)
         self.assertIn("--api-port 127.0.0.1:random", calls)
+        self.assertIn("--k3s-arg --disable=traefik@server:0", calls)
         self.assertIn("--kubeconfig-update-default=true", calls)
         self.assertIn("--kubeconfig-switch-context=true", calls)
-        self.assertIn(f"kubectl --kubeconfig {self.config} wait", calls)
+        self.assertIn(f"kubectl --kubeconfig {self.config} config rename-context k3d-wharf wharf", calls)
+        self.assertIn(f"kubectl --kubeconfig {self.config} --context=wharf wait", calls)
         self.assertIn("unset it", result.stdout)
 
     def test_checksum_failure_prevents_cluster_creation(self):
@@ -134,7 +141,7 @@ class K8sSetupTests(unittest.TestCase):
         self.use_existing_tools()
         result = self.run_setup()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('"current-context": "k3d-wharf"', self.config.read_text())
+        self.assertIn('"current-context": "wharf"', self.config.read_text())
 
     def test_existing_cluster_and_config_entries_are_not_overwritten(self):
         self.use_existing_tools()
@@ -147,6 +154,7 @@ class K8sSetupTests(unittest.TestCase):
 
         self.env["CLUSTERS"] = "[]"
         for section, name in (
+            ("contexts", "wharf"),
             ("contexts", "k3d-wharf"),
             ("clusters", "k3d-wharf"),
             ("users", "admin@k3d-wharf"),
@@ -156,7 +164,7 @@ class K8sSetupTests(unittest.TestCase):
                 self.config.write_text(original)
                 result = self.run_setup()
                 self.assertNotEqual(result.returncode, 0)
-                self.assertIn("already contains entries", result.stderr)
+                self.assertIn("already contains conflicting entries", result.stderr)
                 self.assertEqual(self.config.read_text(), original)
                 self.assertNotIn("cluster create", self.calls.read_text())
 
@@ -186,6 +194,15 @@ class K8sSetupTests(unittest.TestCase):
         self.assertIn("cluster creation failed", result.stderr)
         self.assertFalse(self.config.exists())
         self.assertNotIn("cluster delete", self.calls.read_text())
+
+    def test_context_rename_failure_is_reported(self):
+        self.use_existing_tools()
+        self.env["RENAME_STATUS"] = "1"
+        result = self.run_setup()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("could not rename the cluster context", result.stderr)
+        self.assertIn('"current-context": "k3d-wharf"', self.config.read_text())
+        self.assertNotIn(" wait ", self.calls.read_text())
 
 
 if __name__ == "__main__":

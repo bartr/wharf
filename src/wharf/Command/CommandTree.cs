@@ -1,4 +1,6 @@
 using System.CommandLine;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Text.Json;
 using Wharf.Configuration;
 using Wharf.Build;
@@ -72,7 +74,7 @@ public static class CommandTree
         root.Subcommands.Add(CreateResumeCommand(configuration, cancellationToken));
         root.Subcommands.Add(CreateProgressCommand());
         root.Subcommands.Add(CreateCheckCommand());
-        root.Subcommands.Add(CreateSmokeCommand(() => configuration));
+        root.Subcommands.Add(CreateSmokeCommand(() => configuration, cancellationToken));
         root.Subcommands.Add(CreateAnalyticsCommand());
 
         return root;
@@ -900,9 +902,14 @@ public static class CommandTree
             ? value
             : throw new AnalyticsEvidenceException($"{name} is required");
 
-    private static CliCommand CreateSmokeCommand(Func<WharfConfiguration> getConfiguration)
+    private static CliCommand CreateSmokeCommand(
+        Func<WharfConfiguration> getConfiguration, CancellationToken cancellationToken)
     {
         var command = new CliCommand("smoke", "Run one task through the run pipeline.");
+        var kubeContext = new Option<string?>("--kube-context")
+        {
+            Description = "Only list Kubernetes nodes using the named context; does not run a smoke task."
+        };
         var taskRoot = new Option<string>("--tasks")
         {
             Description = "Directory containing smoke task.toml directories.",
@@ -945,10 +952,28 @@ public static class CommandTree
         command.Options.Add(model);
         command.Options.Add(effort);
         command.Options.Add(cliVersion);
-        command.SetAction(parseResult =>
+        command.Options.Add(kubeContext);
+        command.SetAction(async parseResult =>
         {
             try
             {
+                if (parseResult.GetResult(kubeContext) is { Implicit: false })
+                {
+                    string? context = parseResult.GetValue(kubeContext);
+                    if (string.IsNullOrWhiteSpace(context))
+                        throw new SmokeException("--kube-context must name a Kubernetes context");
+                    Option[] smokeOptions =
+                    [
+                        taskRoot, outputDirectory, allowUnsupported, json, verbose,
+                        veryVerbose, diagnostic, include, cli, model, effort, cliVersion
+                    ];
+                    foreach (Option option in smokeOptions)
+                        if (parseResult.GetResult(option) is { Implicit: false })
+                            throw new SmokeException(
+                                $"{option.Name} cannot be combined with --kube-context while it only lists nodes");
+                    return await ListKubernetesNodesAsync(context, cancellationToken);
+                }
+
                 string? selectedTaskRoot = parseResult.GetValue(taskRoot);
                 if (selectedTaskRoot is null)
                     throw new SmokeException("smoke task directory is required");
@@ -1014,6 +1039,48 @@ public static class CommandTree
             }
         });
         return command;
+    }
+
+    private static async Task<int> ListKubernetesNodesAsync(string context, CancellationToken cancellationToken)
+    {
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var startInfo = new ProcessStartInfo("kubectl")
+            {
+                UseShellExecute = false,
+                ArgumentList = { $"--context={context}", "get", "nodes" }
+            };
+            using Process process = Process.Start(startInfo)
+                ?? throw new InvalidOperationException("kubectl process could not be started");
+            try
+            {
+                await process.WaitForExitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+                catch (InvalidOperationException) when (process.HasExited)
+                {
+                }
+                await process.WaitForExitAsync(CancellationToken.None);
+                throw;
+            }
+            return process.ExitCode;
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            Console.Error.WriteLine("Kubernetes node probe cancelled");
+            return 130;
+        }
+        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
+        {
+            Console.Error.WriteLine($"unable to run kubectl: {exception.Message}");
+            return ExitCode.InternalFailure.Value;
+        }
     }
 
     private static Option<string?> CreateCliOption() => new("--cli")

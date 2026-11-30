@@ -34,3 +34,12 @@ The corrected script completed and the default kubeconfig reached its one
 Ready node. The k3d-regenerated API endpoint matched Docker's loopback
 binding. This establishes setup on this host, not the future Kubernetes
 smoke backend or any performance improvement.
+
+## Context and Traefik follow-up
+
+The operator-approved recreation completed successfully. The standard
+kubeconfig uses context `wharf`, the single node is Ready, the Wharf probe
+works, and the server's `--disable=traefik` is present with no Traefik
+workloads or charts observed. Eight isolated setup tests, Bash syntax and
+ShellCheck passed. k3d-generated kubeconfigs still use `k3d-wharf`, and k3d
+does not delete the renamed context; README documents both limitations.

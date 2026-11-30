@@ -101,10 +101,11 @@ if ! jq -e 'type == "object"' <<<"$kubeconfig" >/dev/null; then
   echo "Error: invalid kubeconfig at $config." >&2
   exit 1
 fi
-if jq -e --arg name "k3d-$cluster" \
-  'any(.contexts[]?, .clusters[]?; .name == $name) or any(.users[]?; .name == ("admin@" + $name))' \
+if jq -e --arg name "k3d-$cluster" --arg context "$cluster" \
+  'any(.contexts[]?; .name == $name or .name == $context) or
+   any(.clusters[]?; .name == $name) or any(.users[]?; .name == ("admin@" + $name))' \
   <<<"$kubeconfig" >/dev/null; then
-  echo "Error: $config already contains entries for k3d-$cluster; they will not be overwritten." >&2
+  echo "Error: $config already contains conflicting entries for $cluster or k3d-$cluster." >&2
   exit 1
 fi
 
@@ -113,21 +114,27 @@ umask 077
 echo "Creating k3d cluster '$cluster' with one node..."
 if ! k3d cluster create "$cluster" --servers 1 --agents 0 \
   --image "$k3s_image" --api-port 127.0.0.1:random --wait --timeout 5m \
+  --k3s-arg "--disable=traefik@server:0" \
   --kubeconfig-update-default=true --kubeconfig-switch-context=true --no-rollback; then
   echo "Error: cluster creation failed; inspect k3d cluster '$cluster' before retrying." >&2
   exit 1
 fi
 
-if ! kubectl --kubeconfig "$config" get nodes -o json | jq -e '.items | length == 1' >/dev/null; then
+if ! kubectl --kubeconfig "$config" config rename-context "k3d-$cluster" "$cluster"; then
+  echo "Error: could not rename the cluster context to $cluster; inspect $config." >&2
+  exit 1
+fi
+
+if ! kubectl --kubeconfig "$config" --context="$cluster" get nodes -o json | jq -e '.items | length == 1' >/dev/null; then
   echo "Error: could not verify that the cluster contains exactly one node." >&2
   exit 1
 fi
-if ! kubectl --kubeconfig "$config" wait --for=condition=Ready node --all --timeout=180s; then
+if ! kubectl --kubeconfig "$config" --context="$cluster" wait --for=condition=Ready node --all --timeout=180s; then
   echo "Error: the node did not become ready; inspect cluster '$cluster' using $config." >&2
   exit 1
 fi
-kubectl --kubeconfig "$config" get nodes -o wide
-echo "Cluster ready. Current context in $config: k3d-$cluster"
+kubectl --kubeconfig "$config" --context="$cluster" get nodes -o wide
+echo "Cluster ready. Current context in $config: $cluster"
 if [[ -n $previous_kubeconfig && $previous_kubeconfig != "$config" ]]; then
   echo "Your shell has KUBECONFIG set; unset it to use $config by default."
 fi

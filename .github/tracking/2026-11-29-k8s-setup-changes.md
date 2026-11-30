@@ -46,3 +46,16 @@ and its attached k3d volume, then ran the corrected setup successfully.
 node. The default kubeconfig, Docker's loopback binding, and a regenerated
 k3d kubeconfig all reported the same nonzero API port. ShellCheck and all
 seven isolated tests passed again.
+
+## Context and Traefik follow-up
+
+The operator approved recreating the `wharf` test cluster with Traefik
+disabled and a `wharf` context. Before deletion the existing cluster had one
+server, zero agents, and only kube-system pods, including Traefik. Setup was
+updated to pass `--disable=traefik` and rename its generated context, while
+rejecting an existing context named `wharf`. Bash syntax, ShellCheck and eight
+isolated setup tests passed. The approved cluster recreation succeeded: the
+current context is `wharf`, the sole node is Ready, and `wharf smoke
+--kube-context wharf` lists it. The server container has the persistent
+`--disable=traefik` argument and no Traefik deployment, DaemonSet, Job or
+HelmChart was found in kube-system.

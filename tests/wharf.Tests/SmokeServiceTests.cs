@@ -1,4 +1,7 @@
 using System.CommandLine;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using Wharf;
 using Wharf.Command;
 using Wharf.Configuration;
 using Wharf.Host;
@@ -191,6 +194,75 @@ public sealed class SmokeServiceTests
     }
 
     [Fact]
+    public async Task KubernetesProbePassesContextAndPreservesKubectlOutput()
+    {
+        var result = await InvokeKubernetesProbe(
+            0, "smoke", "--kube-context", "context with spaces;echo unsafe");
+
+        Assert.Equal(0, result.ExitCode);
+        Assert.Contains("argument:<--context=context with spaces;echo unsafe>", result.Output);
+        Assert.Contains("argument:<get>", result.Output);
+        Assert.Contains("argument:<nodes>", result.Output);
+        Assert.Contains("kubeconfig:<test-kubeconfig>", result.Output);
+        Assert.Contains("fake kubectl diagnostic", result.Error);
+    }
+
+    [Fact]
+    public async Task KubernetesProbePropagatesKubectlFailure()
+    {
+        var result = await InvokeKubernetesProbe(7, "smoke", "--kube-context", "missing");
+
+        Assert.Equal(7, result.ExitCode);
+        Assert.Contains("fake kubectl diagnostic", result.Error);
+    }
+
+    [Fact]
+    public async Task KubernetesProbeReportsMissingKubectl()
+    {
+        var result = await InvokeKubernetesProbe(null, "smoke", "--kube-context", "k3d-wharf");
+
+        Assert.NotEqual(0, result.ExitCode);
+        Assert.Contains("unable to run kubectl", result.Error);
+    }
+
+    [Theory]
+    [InlineData("--json")]
+    [InlineData("--model")]
+    [InlineData("--tasks")]
+    public async Task KubernetesProbeRejectsSmokeOptions(string option)
+    {
+        string[] arguments = option == "--json"
+            ? ["smoke", "--kube-context", "k3d-wharf", option]
+            : ["smoke", "--kube-context", "k3d-wharf", option, "value"];
+        var result = await InvokeKubernetesProbe(0, arguments);
+
+        Assert.Equal(2, result.ExitCode);
+        Assert.Contains($"{option} cannot be combined with --kube-context", result.Error);
+        Assert.DoesNotContain("argument:<", result.Output);
+    }
+
+    [Fact]
+    public async Task KubernetesProbeRejectsEmptyContext()
+    {
+        var result = await InvokeKubernetesProbe(0, "smoke", "--kube-context", "");
+
+        Assert.NotEqual(0, result.ExitCode);
+        Assert.DoesNotContain("argument:<", result.Output);
+    }
+
+    [Fact]
+    public async Task KubernetesProbeHonorsCancellationBeforeStarting()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        RootCommand root = CommandTree.Create(new WharfConfiguration(), cancellation.Token);
+
+        int exitCode = await root.Parse(["smoke", "--kube-context", "k3d-wharf"]).InvokeAsync();
+
+        Assert.Equal(130, exitCode);
+    }
+
+    [Fact]
     public void RejectsMissingSmokeTaskDirectory()
     {
         using WharfLogger logger = WharfLogger.Create(new());
@@ -210,5 +282,58 @@ public sealed class SmokeServiceTests
                !Directory.Exists(Path.Combine(directory.FullName, "smoke", "smoke-tasks")))
             directory = directory.Parent;
         return directory?.FullName ?? throw new DirectoryNotFoundException("repository root not found");
+    }
+
+    private static async Task<(int ExitCode, string Output, string Error)> InvokeKubernetesProbe(
+        int? kubectlExitCode, params string[] arguments)
+    {
+        string home = Path.Combine(Path.GetTempPath(), $"wharf-kube-probe-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(home);
+        try
+        {
+            if (kubectlExitCode is not null)
+            {
+                string kubectl = Path.Combine(home, "kubectl");
+                File.WriteAllText(kubectl, $"""
+                    #!/bin/sh
+                    printf 'argument:<%s>\n' "$@"
+                    printf 'kubeconfig:<%s>\n' "$KUBECONFIG"
+                    printf 'fake kubectl diagnostic\n' >&2
+                    exit {kubectlExitCode}
+                    """);
+                if (!OperatingSystem.IsWindows())
+                    File.SetUnixFileMode(kubectl, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            }
+
+            string dotnet = Path.GetFullPath(Path.Combine(
+                RuntimeEnvironment.GetRuntimeDirectory(), "..", "..", "..", "dotnet"));
+            using var process = new Process
+            {
+                StartInfo = new ProcessStartInfo(dotnet)
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    UseShellExecute = false,
+                    WorkingDirectory = home
+                }
+            };
+            process.StartInfo.Environment["HOME"] = home;
+            process.StartInfo.Environment["PATH"] = home;
+            process.StartInfo.Environment["KUBECONFIG"] = "test-kubeconfig";
+            process.StartInfo.Environment["WHARF_CONTAINER_CPUS"] = "obsolete";
+            process.StartInfo.ArgumentList.Add(typeof(WharfApp).Assembly.Location);
+            foreach (string argument in arguments)
+                process.StartInfo.ArgumentList.Add(argument);
+            Assert.True(process.Start());
+            Task<string> output = process.StandardOutput.ReadToEndAsync();
+            Task<string> error = process.StandardError.ReadToEndAsync();
+            await process.WaitForExitAsync();
+            Assert.False(Directory.Exists(Path.Combine(home, "jobs")));
+            return (process.ExitCode, await output, await error);
+        }
+        finally
+        {
+            Directory.Delete(home, recursive: true);
+        }
     }
 }

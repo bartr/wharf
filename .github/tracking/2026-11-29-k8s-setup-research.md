@@ -41,3 +41,17 @@ merges cluster `k3d-wharf`, context `k3d-wharf`, and user
 `admin@k3d-wharf`. Protect existing entries with those names before creating
 the cluster; selecting the new current context is intentional. The earlier
 isolation recommendation is superseded.
+
+## Context and Traefik follow-up
+
+The operator requested a context named `wharf` in `~/.kube/config` and
+approved recreating the current test cluster without Traefik. k3d creates
+the context `k3d-wharf` by default; `kubectl config rename-context` can
+rename it. The upstream
+[k3d cleanup code](https://github.com/k3d-io/k3d/blob/v5.9.0/pkg/client/kubeconfig.go)
+removes its own `k3d-wharf` context by name, not a renamed context, so
+document explicit removal of `wharf` when deleting the cluster.
+[K3s packaged-component documentation](https://docs.k3s.io/installation/packaged-components#using-the---disable-flag)
+specifies `--disable=traefik`; k3d's `--k3s-arg` passes it to the server.
+Preflight must reject an existing `wharf` context as well as k3d's own names
+so the rename cannot overwrite an unrelated context.

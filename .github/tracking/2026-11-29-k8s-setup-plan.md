@@ -28,3 +28,13 @@ The operator requested the standard config instead of isolation.
    cluster, context, or user entries and retain unrelated entries.
 2. [x] Update usage and validate missing/existing config, collisions and
    failure paths with isolated tests. Live creation remains deferred.
+
+## Follow-up: wharf context and no Traefik
+
+1. [x] Reject context-name collisions and rename the newly created
+   `k3d-wharf` context to `wharf`; pass `--disable=traefik` to the server.
+2. [x] Update setup tests and README, including manual context removal on
+   cluster deletion. Preserve the in-progress Kubernetes probe changes.
+3. [x] Validate syntax, ShellCheck and focused setup tests. With the
+   operator's approval, recreate only the existing `wharf` cluster; verify
+   the real context, single Ready node, probe, and absence of Traefik.
