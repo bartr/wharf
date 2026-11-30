@@ -149,6 +149,8 @@ public interface IAgentRunner
     Task<AgentRunResult> RunAsync(
         AgentExecutionRequest request,
         CancellationToken cancellationToken);
+
+    void EvidencePublished(AgentExecutionRequest request, AgentEvidenceSummary summary) { }
 }
 
 public interface IAgentWorkspacePreparer

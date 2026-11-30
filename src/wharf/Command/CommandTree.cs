@@ -1,5 +1,4 @@
 using System.CommandLine;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.Text.Json;
 using Wharf.Configuration;
@@ -25,7 +24,13 @@ public static class CommandTree
 {
     public static RootCommand Create(
         WharfConfiguration configuration,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default) =>
+        Create(configuration, cancellationToken, null);
+
+    internal static RootCommand Create(
+        WharfConfiguration configuration,
+        CancellationToken cancellationToken,
+        Func<SmokeService>? smokeFactory)
     {
         var root = new RootCommand("Run trustworthy software evaluations on customer-owned infrastructure.");
         var quiet = new Option<bool>("--quiet") { Description = "Suppress non-error output." };
@@ -74,7 +79,7 @@ public static class CommandTree
         root.Subcommands.Add(CreateResumeCommand(configuration, cancellationToken));
         root.Subcommands.Add(CreateProgressCommand());
         root.Subcommands.Add(CreateCheckCommand());
-        root.Subcommands.Add(CreateSmokeCommand(() => configuration, cancellationToken));
+        root.Subcommands.Add(CreateSmokeCommand(() => configuration, cancellationToken, smokeFactory));
         root.Subcommands.Add(CreateAnalyticsCommand());
 
         return root;
@@ -903,12 +908,13 @@ public static class CommandTree
             : throw new AnalyticsEvidenceException($"{name} is required");
 
     private static CliCommand CreateSmokeCommand(
-        Func<WharfConfiguration> getConfiguration, CancellationToken cancellationToken)
+        Func<WharfConfiguration> getConfiguration, CancellationToken cancellationToken,
+        Func<SmokeService>? smokeFactory = null)
     {
         var command = new CliCommand("smoke", "Run one task through the run pipeline.");
         var kubeContext = new Option<string?>("--kube-context")
         {
-            Description = "Only list Kubernetes nodes using the named context; does not run a smoke task."
+            Description = "Run the experimental .NET-only smoke backend using this explicit Kubernetes context."
         };
         var taskRoot = new Option<string>("--tasks")
         {
@@ -953,7 +959,7 @@ public static class CommandTree
         command.Options.Add(effort);
         command.Options.Add(cliVersion);
         command.Options.Add(kubeContext);
-        command.SetAction(async parseResult =>
+        command.SetAction(parseResult =>
         {
             try
             {
@@ -962,16 +968,8 @@ public static class CommandTree
                     string? context = parseResult.GetValue(kubeContext);
                     if (string.IsNullOrWhiteSpace(context))
                         throw new SmokeException("--kube-context must name a Kubernetes context");
-                    Option[] smokeOptions =
-                    [
-                        taskRoot, outputDirectory, allowUnsupported, json, verbose,
-                        veryVerbose, diagnostic, include, cli, model, effort, cliVersion
-                    ];
-                    foreach (Option option in smokeOptions)
-                        if (parseResult.GetResult(option) is { Implicit: false })
-                            throw new SmokeException(
-                                $"{option.Name} cannot be combined with --kube-context while it only lists nodes");
-                    return await ListKubernetesNodesAsync(context, cancellationToken);
+                    if (parseResult.GetResult(allowUnsupported) is { Implicit: false })
+                        throw new SmokeException("--allow-unsupported-host does not override Kubernetes admission");
                 }
 
                 string? selectedTaskRoot = parseResult.GetValue(taskRoot);
@@ -985,10 +983,17 @@ public static class CommandTree
                         ["WHARF_CONTAINER_CPUS"] = Environment.GetEnvironmentVariable("WHARF_CONTAINER_CPUS")
                     });
                 UserConfiguration defaults = UserConfigurationLoader.Load();
-                var docker = new DockerProbe();
-                HostCheckReport host = new HostCheckService(
-                    [new PlatformProbe(), docker, new CapacityProbe(docker)])
-                    .Check(new HostCheckOptions(parseResult.GetValue(allowUnsupported)));
+                string? contextName = parseResult.GetValue(kubeContext);
+                HostCheckReport host;
+                if (contextName is null)
+                {
+                    var docker = new DockerProbe();
+                    host = new HostCheckService(
+                        [new PlatformProbe(), docker, new CapacityProbe(docker)])
+                        .Check(new HostCheckOptions(parseResult.GetValue(allowUnsupported)));
+                }
+                else
+                    host = new HostCheckReport([]);
                 string? output = parseResult.GetValue(outputDirectory);
                 if (output is null)
                     throw new SmokeException("smoke output directory is required");
@@ -1000,7 +1005,7 @@ public static class CommandTree
                     Verbosity = Math.Max(getConfiguration().Verbosity, localVerbosity)
                 };
                 using WharfLogger logger = WharfLogger.Create(loggerConfiguration);
-                SmokeResult result = new SmokeService().Run(
+                SmokeResult result = (smokeFactory?.Invoke() ?? new SmokeService()).Run(
                     selectedTaskRoot,
                     output,
                     host,
@@ -1010,7 +1015,9 @@ public static class CommandTree
                     parseResult.GetValue(model),
                     parseResult.GetValue(effort),
                     parseResult.GetValue(cliVersion),
-                    defaults);
+                    defaults,
+                    contextName,
+                    cancellationToken);
                 if (parseResult.GetValue(json))
                     Console.WriteLine(JsonSerializer.Serialize(result, new JsonSerializerOptions
                     {
@@ -1037,50 +1044,18 @@ public static class CommandTree
                 Console.Error.WriteLine($"unable to create smoke artifacts: {exception.Message}");
                 return ExitCode.InternalFailure.Value;
             }
-        });
-        return command;
-    }
-
-    private static async Task<int> ListKubernetesNodesAsync(string context, CancellationToken cancellationToken)
-    {
-        try
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            var startInfo = new ProcessStartInfo("kubectl")
+            catch (Exception exception) when (exception is RunException or AgentExecutionException)
             {
-                UseShellExecute = false,
-                ArgumentList = { $"--context={context}", "get", "nodes" }
-            };
-            using Process process = Process.Start(startInfo)
-                ?? throw new InvalidOperationException("kubectl process could not be started");
-            try
-            {
-                await process.WaitForExitAsync(cancellationToken);
+                Console.Error.WriteLine(exception.Message);
+                return ExitCode.InternalFailure.Value;
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
-                try
-                {
-                    process.Kill(entireProcessTree: true);
-                }
-                catch (InvalidOperationException) when (process.HasExited)
-                {
-                }
-                await process.WaitForExitAsync(CancellationToken.None);
-                throw;
+                Console.Error.WriteLine("smoke cancelled; inspect retained evidence and owned resources");
+                return 130;
             }
-            return process.ExitCode;
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            Console.Error.WriteLine("Kubernetes node probe cancelled");
-            return 130;
-        }
-        catch (Exception exception) when (exception is Win32Exception or InvalidOperationException)
-        {
-            Console.Error.WriteLine($"unable to run kubectl: {exception.Message}");
-            return ExitCode.InternalFailure.Value;
-        }
+        });
+        return command;
     }
 
     private static Option<string?> CreateCliOption() => new("--cli")

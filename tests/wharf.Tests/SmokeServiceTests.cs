@@ -194,50 +194,22 @@ public sealed class SmokeServiceTests
     }
 
     [Fact]
-    public async Task KubernetesProbePassesContextAndPreservesKubectlOutput()
+    public void KubernetesSmokeAcceptsExplicitContextAndRunSelection()
     {
-        var result = await InvokeKubernetesProbe(
-            0, "smoke", "--kube-context", "context with spaces;echo unsafe");
-
-        Assert.Equal(0, result.ExitCode);
-        Assert.Contains("argument:<--context=context with spaces;echo unsafe>", result.Output);
-        Assert.Contains("argument:<get>", result.Output);
-        Assert.Contains("argument:<nodes>", result.Output);
-        Assert.Contains("kubeconfig:<test-kubeconfig>", result.Output);
-        Assert.Contains("fake kubectl diagnostic", result.Error);
+        RootCommand root = CommandTree.Create(new WharfConfiguration());
+        var parsed = root.Parse(["smoke", "--kube-context", "context with spaces;echo unsafe",
+            "--tasks", "smoke/smoke-tasks", "--include", "smoke-dotnet", "--cli-version", "1.0.117", "--json"]);
+        Assert.Empty(parsed.Errors);
     }
 
     [Fact]
-    public async Task KubernetesProbePropagatesKubectlFailure()
+    public async Task KubernetesSmokeRejectsHostOverride()
     {
-        var result = await InvokeKubernetesProbe(7, "smoke", "--kube-context", "missing");
-
-        Assert.Equal(7, result.ExitCode);
-        Assert.Contains("fake kubectl diagnostic", result.Error);
-    }
-
-    [Fact]
-    public async Task KubernetesProbeReportsMissingKubectl()
-    {
-        var result = await InvokeKubernetesProbe(null, "smoke", "--kube-context", "k3d-wharf");
-
-        Assert.NotEqual(0, result.ExitCode);
-        Assert.Contains("unable to run kubectl", result.Error);
-    }
-
-    [Theory]
-    [InlineData("--json")]
-    [InlineData("--model")]
-    [InlineData("--tasks")]
-    public async Task KubernetesProbeRejectsSmokeOptions(string option)
-    {
-        string[] arguments = option == "--json"
-            ? ["smoke", "--kube-context", "k3d-wharf", option]
-            : ["smoke", "--kube-context", "k3d-wharf", option, "value"];
-        var result = await InvokeKubernetesProbe(0, arguments);
+        var result = await InvokeKubernetesProbe(0,
+            "smoke", "--kube-context", "wharf", "--allow-unsupported-host");
 
         Assert.Equal(2, result.ExitCode);
-        Assert.Contains($"{option} cannot be combined with --kube-context", result.Error);
+        Assert.Contains("does not override Kubernetes admission", result.Error);
         Assert.DoesNotContain("argument:<", result.Output);
     }
 

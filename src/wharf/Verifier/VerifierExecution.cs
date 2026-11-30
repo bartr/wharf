@@ -10,15 +10,18 @@ public sealed class PristineVerifierService
     private readonly IPristineWorkspaceFactory workspaceFactory;
     private readonly IPatchApplier patchApplier;
     private readonly IVerifierRunner runner;
+    private readonly Action<TrialResult>? evidencePublished;
 
     public PristineVerifierService(
         IPristineWorkspaceFactory workspaceFactory,
         IPatchApplier patchApplier,
-        IVerifierRunner runner)
+        IVerifierRunner runner,
+        Action<TrialResult>? evidencePublished = null)
     {
         this.workspaceFactory = workspaceFactory;
         this.patchApplier = patchApplier;
         this.runner = runner;
+        this.evidencePublished = evidencePublished;
     }
 
     public async Task<TrialResult> VerifyAsync(
@@ -125,6 +128,7 @@ public sealed class PristineVerifierService
             AtomicFile.Replace(
                 Path.Combine(evidenceDirectory, "trial-result.json"),
                 JsonSerializer.Serialize(trial, StateJson.Options));
+            evidencePublished?.Invoke(trial);
             VerifierCommandResult? timeout = results.FirstOrDefault(result => result.TimedOut);
             if (timeout is not null)
             {

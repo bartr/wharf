@@ -15,7 +15,9 @@ internal sealed record RetainedRunMetadata(
     string TaskRoot,
     RunConfiguration Configuration,
     IReadOnlyList<RetainedTaskIdentity> Tasks,
-    IReadOnlyDictionary<string, string>? OracleSolutions = null);
+    IReadOnlyDictionary<string, string>? OracleSolutions = null,
+    string? Backend = null,
+    string? KubeContext = null);
 
 internal static class RetainedRunMetadataStore
 {
@@ -26,7 +28,9 @@ internal static class RetainedRunMetadataStore
         string runDirectory,
         string taskRoot,
         RunConfiguration configuration,
-        IReadOnlyList<HarborTask> tasks)
+        IReadOnlyList<HarborTask> tasks,
+        string? backend = null,
+        string? kubeContext = null)
     {
         var metadata = new RetainedRunMetadata(
             SchemaVersion,
@@ -40,7 +44,9 @@ internal static class RetainedRunMetadataStore
                 ? tasks.ToDictionary(task => task.TaskId,
                     task => BaselineRunService.SolutionChecksum(Path.Combine(task.RootPath, "solution")),
                     StringComparer.Ordinal)
-                : null);
+                : null,
+            backend,
+            kubeContext);
         AtomicFile.Replace(
             Path.Combine(runDirectory, FileName),
             JsonSerializer.Serialize(metadata, StateJson.Options));
@@ -77,6 +83,13 @@ internal static class RetainedRunMetadataStore
             {
                 throw new RecoveryException("resume run plan contains duplicate task IDs");
             }
+            if (metadata.Backend is not (null or "docker" or "kubernetes") ||
+                (metadata.Backend == "kubernetes" ? string.IsNullOrWhiteSpace(metadata.KubeContext) :
+                    metadata.KubeContext is not null) ||
+                metadata.KubeContext?.Any(char.IsControl) == true ||
+                metadata.Backend == "kubernetes" && (metadata.Configuration.K != 1 ||
+                    metadata.Configuration.N != 1 || metadata.Configuration.P != 1 || metadata.Tasks.Count != 1))
+                throw new RecoveryException("run plan has invalid backend/context provenance");
 
             return metadata;
         }

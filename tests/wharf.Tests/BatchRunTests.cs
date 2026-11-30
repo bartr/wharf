@@ -232,6 +232,7 @@ public sealed class BatchRunTests : IDisposable
         string unrelatedRetry = Path.Combine(attempt.TrialDirectory, "trial-retries", "retry-1");
         Directory.CreateDirectory(unrelatedRetry);
         File.WriteAllText(Path.Combine(unrelatedRetry, "result.json"), """{"totalCost":7}""");
+        Directory.CreateDirectory(Path.Combine(run, ".git"));
         string audit = Path.Combine(run, ".github", "tracking", "quota-rejection.json");
         Directory.CreateDirectory(Path.GetDirectoryName(audit)!);
         File.WriteAllText(audit, JsonSerializer.Serialize(new

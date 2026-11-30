@@ -42,6 +42,7 @@ public sealed class RunService
     private readonly AgentExecutionService agentExecution;
     private readonly PristineVerifierService verifier;
     private readonly Func<RunConfiguration, CopilotInvocation> invocationFactory;
+    private readonly IVerifierPreparation? verifierPreparation;
 
     public RunService(
         HarborTaskLoader? taskLoader = null,
@@ -49,7 +50,8 @@ public sealed class RunService
         IAgentWorkspacePreparer? workspacePreparer = null,
         AgentExecutionService? agentExecution = null,
         PristineVerifierService? verifier = null,
-        Func<RunConfiguration, CopilotInvocation>? invocationFactory = null)
+        Func<RunConfiguration, CopilotInvocation>? invocationFactory = null,
+        IVerifierPreparation? verifierPreparation = null)
     {
         this.taskLoader = taskLoader ?? new HarborTaskLoader();
         this.imagePreparer = imagePreparer;
@@ -60,6 +62,7 @@ public sealed class RunService
             new GitPatchApplier(),
             new ProcessVerifierRunner());
         this.invocationFactory = invocationFactory ?? PrepareInvocation;
+        this.verifierPreparation = verifierPreparation;
     }
 
     public RunResult Execute(
@@ -74,6 +77,12 @@ public sealed class RunService
         int? batchSize = null)
     {
         RunBatch.ValidateSize(batchSize);
+        if (resume is not null && RetainedRunMetadataStore.Read(resume.RunDirectory)?.Backend == "kubernetes")
+            throw new RunException("Kubernetes smoke continuation is unsupported");
+        if (verifierPreparation is not null && (resume is not null || batchSize is not null ||
+            configuration.NoOp || configuration.Oracle || configuration.K != 1 ||
+            configuration.N != 1 || configuration.P != 1))
+            throw new RunException("Kubernetes smoke requires a new AI run with K=N=P=1 and no batch continuation");
         IAgentImagePreparer imagePreparer = this.imagePreparer ??
             new DockerAgentImagePreparer(cli: configuration.Cli);
         string resolvedRoot = Path.GetFullPath(taskRoot);
@@ -165,7 +174,11 @@ public sealed class RunService
                 Path.Combine(jobDirectory, attemptDirectory),
                 resolvedRoot,
                 configuration,
-                tasks);
+                tasks,
+                verifierPreparation?.Backend,
+                verifierPreparation?.Context);
+            verifierPreparation?.InitializeRun(
+                Path.Combine(jobDirectory, attemptDirectory), configuration, tasks);
         }
         using RunBatch? createdBatch = resume is null
             ? new RunBatch(Path.Combine(jobDirectory, attemptDirectory))
@@ -558,6 +571,7 @@ public sealed class RunService
                     string? patch = null;
                     string sourceDirectory = ResolveVerifierSource(task);
                     string? verifierError = "agent execution did not produce a patch";
+                    string? verifierErrorType = null;
                     int verifierRetry = 0;
                     string? agentPatchPath = Path.Combine(trialDirectory, "agent", "patch.diff");
                     if (File.Exists(agentPatchPath))
@@ -566,7 +580,8 @@ public sealed class RunService
                     }
 
                     bool quotaRejected = agentErrorType is AgentQuotaFailure.ErrorType or "QuotaPaused";
-                    if (!quotaRejected && ShouldRunVerifier(patch))
+                    bool backendTerminal = agentErrorType?.StartsWith("Kubernetes", StringComparison.Ordinal) == true;
+                    if (!quotaRejected && !backendTerminal && ShouldRunVerifier(patch))
                     {
                         StageLogContext verifierStage = Stage("verifier");
                         var verifierDuration = Stopwatch.StartNew();
@@ -589,6 +604,7 @@ public sealed class RunService
                                         logger.Info($"{prefix} status=running-verifier");
                                         Directory.CreateDirectory(verifierDirectory);
                                         string? verifierImage = null;
+                                        IAsyncDisposable? verifierLease = null;
                                         try
                                         {
                                             string verifierRetrySuffix = currentVerifierRetry > 0
@@ -606,6 +622,21 @@ public sealed class RunService
                                                         currentVerifierRetry),
                                                     async preparationCancellationToken =>
                                                     {
+                                                        if (verifierPreparation is not null)
+                                                        {
+                                                            VerifierPreparation selected =
+                                                                await verifierPreparation.PrepareAsync(
+                                                                    new VerifierPreparationRequest(
+                                                                        task, workspaceDirectory, trialDirectory,
+                                                                        verifierDirectory, artifactsDirectory, patch!,
+                                                                        TimeSpan.FromSeconds(ResolveTimeoutSeconds(
+                                                                            configuration.Timeouts.VerifierSeconds,
+                                                                            task.VerifierTimeoutSeconds, 1800)),
+                                                                        currentVerifierRetry),
+                                                                    preparationCancellationToken);
+                                                            verifierLease = selected.Lease;
+                                                            return (selected.Service, selected.Prepared);
+                                                        }
                                                         verifierImage = await PrepareVerifierImageAsync(
                                                             task,
                                                             trialDirectory,
@@ -656,12 +687,17 @@ public sealed class RunService
                                                         return (verifierService, prepared);
                                                     },
                                                     verifierCancellationToken);
-                                            return await preparedVerifier.Service.VerifyPreparedAsync(
+                                            TrialResult verified = await preparedVerifier.Service.VerifyPreparedAsync(
                                                 preparedVerifier.Prepared,
                                                 verifierCancellationToken);
+                                            if (verifierLease is IVerifierAcceptanceLease acceptance)
+                                                await acceptance.AcceptAsync(verifierCancellationToken);
+                                            return verified;
                                         }
                                         finally
                                         {
+                                            if (verifierLease is not null)
+                                                await verifierLease.DisposeAsync();
                                             if (verifierImage is not null)
                                                 CleanupVerifierImage(verifierImage, logger, prefix);
                                         }
@@ -705,6 +741,7 @@ public sealed class RunService
                         catch (VerifierExecutionException exception)
                         {
                             verifierError = exception.Message;
+                            verifierErrorType = exception.ErrorType;
                             verifierStageError = exception.Message;
                             verifierStageErrorType = exception.ErrorType;
                             logger.Info(
@@ -803,7 +840,8 @@ public sealed class RunService
                         trialRetry,
                         verifierRetry,
                         totalCost,
-                        verifierError
+                        verifierError,
+                        errorType = verifierErrorType ?? agentErrorType
                     };
                     if (!quotaRejected)
                     {
@@ -910,6 +948,7 @@ public sealed class RunService
         !string.Equals(agentErrorType, "AgentUnfinished", StringComparison.Ordinal) &&
         !string.Equals(agentErrorType, AgentQuotaFailure.ErrorType, StringComparison.Ordinal) &&
         !string.Equals(agentErrorType, "QuotaPaused", StringComparison.Ordinal) &&
+        agentErrorType?.StartsWith("Kubernetes", StringComparison.Ordinal) != true &&
         !IsVerifierError(agentErrorType) &&
         completedRetries < maximumRetries;
 
@@ -920,6 +959,7 @@ public sealed class RunService
         CancellationToken cancellationToken = default) =>
         !cancellationToken.IsCancellationRequested &&
         IsVerifierError(errorType) &&
+        errorType?.StartsWith("VerifierKubernetes", StringComparison.Ordinal) != true &&
         completedRetries < maximumRetries;
 
     internal static async Task<VerifierRetryOutcome> ExecuteVerifierWithRetryAsync(

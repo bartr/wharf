@@ -44,6 +44,69 @@ enterprise benchmarks from Harbor task definitions.
 
 ## Post-MVP execution and scale requirements
 
+### Experimental Kubernetes .NET smoke
+
+From the repository root:
+
+```bash
+cd smoke
+wharf smoke --kube-context wharf --include smoke-dotnet --cli copilot --cli-version 1.0.117
+```
+
+This opt-in backend runs the existing agent and pristine verifier pipeline
+with K=N=P=1. Ordinary smoke still uses Docker and its existing completion
+exit semantics. Kubernetes exit zero additionally requires a passing retained
+trial, reward 1, required local evidence and a final tested egress proof.
+Its terminal status is `passed` or `qualification-failed`; batch completion
+alone is not a pass. Context failures never fall back to Docker.
+
+Only the admitted schema-1.3 C# `smoke-dotnet` fixture and its exact preparation
+Dockerfiles are supported. Generic Dockerfiles, additional mounts, preseeded
+Git, symlinks and task environment overrides are rejected. The context must
+have one Ready schedulable Linux amd64 node, at least 16 GiB allocatable memory,
+and read-only kubelet `configz` evidence of `podPidsLimit=1024`. Namespace/pod
+CRUD and watches, pod exec, NetworkPolicy CRUD/watches and nodes/proxy read
+permissions are required; RBAC alone does not establish admission/enforcement.
+
+Pods use the actual pulled parent image and pod-local installation/restore,
+not derived Docker images. P covers preparation, including retries, but not
+commands. Each pod has an 8 GiB memory limit; Docker cache, swap and filesystem
+equivalence are not claimed. Trusted root preparation and PID-1 reaping require
+compatible admission. Agent commands, Git capture and verifier commands run as
+UID/GID 1000 with cleared groups, zero effective capabilities and no new
+privileges. There are no privileged pods, NET_ADMIN, host namespaces, runtime
+sockets, service-account tokens or persistent Kubernetes Secrets.
+
+The selected provider is installed and its exact package/CLI version checked.
+Credential values travel only through exec stdin to the trusted launcher,
+never Pod environment or kubectl arguments. Existing environment/file sources
+and private Codex authentication are preserved; provider stdin credential mode
+is unsupported. A remote deadline and UID-fenced process stopping apply even
+when the local kubectl process disconnects. Provider efficacy is not established
+by installation/version probes or the uncredentialed deterministic integration.
+
+The separate verifier finishes network-dependent preparation before hidden
+inputs arrive. Fresh positive controls, an owned deny-egress policy, initial
+watch handshakes, identity/spec reconciliation and repeated negative-verifier/
+positive-control connections must admit hidden transfer. Controls and watches
+remain active through grading and final acceptance. This is **experimental
+tested deny-egress**, not strict offline or Docker `--network none` equivalence.
+It assumes trusted cluster administration, excludes out-of-band node/CNI
+changes, permits Kubernetes' node-traffic exception and cannot transactionally
+join a proof to hidden transfer.
+
+`run-plan.json` retains secret-free backend/context and task identity before
+resources. `kubernetes.jsonl` retains namespace/pod UIDs, placement, actual image
+IDs, command identity, policy controls and cleanup/recovery diagnostics.
+Exec-tar evidence transfers validate required files, membership and hashes.
+Required retention loss is terminal and holds recoverable pods and their
+namespace, including verifier deny policy and control resources while verifier
+evidence is held; inspect recorded identities before manual recovery. Cleanup
+uses UID preconditions; conflicts are durable warnings and preserve the
+namespace rather than deleting replacements. Node loss may destroy remote
+evidence. Kubernetes resume, dry-run resume, batch and direct continuation are
+unsupported, while retained metadata remains readable for inspection.
+
 ### Required machine warm-up
 
 Always run `wharf prebuild` before the first `wharf run` on each machine,

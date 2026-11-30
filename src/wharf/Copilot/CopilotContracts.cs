@@ -319,7 +319,7 @@ public sealed partial class CopilotAdapter
         }
     }
 
-    private static string NormalizeVersion(string version, string name)
+    internal static string NormalizeVersion(string version, string name)
     {
         string normalized = version.Trim();
         normalized = normalized.TrimStart('v');

@@ -115,6 +115,7 @@ echo "Creating k3d cluster '$cluster' with one node..."
 if ! k3d cluster create "$cluster" --servers 1 --agents 0 \
   --image "$k3s_image" --api-port 127.0.0.1:random --wait --timeout 5m \
   --k3s-arg "--disable=traefik@server:0" \
+  --k3s-arg "--kubelet-arg=pod-max-pids=1024@server:0" \
   --kubeconfig-update-default=true --kubeconfig-switch-context=true --no-rollback; then
   echo "Error: cluster creation failed; inspect k3d cluster '$cluster' before retrying." >&2
   exit 1
@@ -131,6 +132,12 @@ if ! kubectl --kubeconfig "$config" --context="$cluster" get nodes -o json | jq 
 fi
 if ! kubectl --kubeconfig "$config" --context="$cluster" wait --for=condition=Ready node --all --timeout=180s; then
   echo "Error: the node did not become ready; inspect cluster '$cluster' using $config." >&2
+  exit 1
+fi
+if ! kubectl --kubeconfig "$config" --context="$cluster" \
+  get --raw "/api/v1/nodes/k3d-$cluster-server-0/proxy/configz" |
+  jq -e '.kubeletconfig.podPidsLimit == 1024' >/dev/null; then
+  echo "Error: could not verify the node's 1024-PID pod limit; inspect cluster '$cluster'." >&2
   exit 1
 fi
 kubectl --kubeconfig "$config" --context="$cluster" get nodes -o wide

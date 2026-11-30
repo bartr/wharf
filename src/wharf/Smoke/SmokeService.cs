@@ -6,6 +6,12 @@ using Wharf.Host;
 using Wharf.Logging;
 using Wharf.Run;
 using Wharf.Tasks;
+using Wharf.Kubernetes;
+using Wharf.Agent;
+using Wharf.Copilot;
+using Wharf.Recovery;
+using Wharf.State;
+using Wharf.Verifier;
 
 namespace Wharf.Smoke;
 
@@ -22,6 +28,9 @@ public sealed class SmokeService
 {
     private readonly HarborTaskLoader taskLoader;
     private readonly RunService runService;
+    internal Func<RunConfiguration, CopilotInvocation>? KubernetesInvocationFactory { get; init; }
+    internal string KubectlExecutable { get; init; } = "kubectl";
+    internal Func<string, KubernetesSmokeBackend>? KubernetesBackendFactory { get; init; }
 
     public SmokeService(
         HarborTaskLoader? taskLoader = null,
@@ -41,8 +50,11 @@ public sealed class SmokeService
         string? model = null,
         string? effort = null,
         string? cliVersion = null,
-        UserConfiguration? defaults = null)
+        UserConfiguration? defaults = null,
+        string? kubeContext = null,
+        CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         if (string.IsNullOrWhiteSpace(taskRoot) || !Directory.Exists(taskRoot))
             throw new SmokeException($"smoke task directory does not exist: {taskRoot}");
         if (string.IsNullOrWhiteSpace(outputDirectory))
@@ -57,7 +69,7 @@ public sealed class SmokeService
 
         HarborTask task = SelectTask(resolvedTaskRoot, tasks, include);
         logger.Info($"smoke selected task {task.TaskId}");
-        if (!host.IsSuccess)
+        if (kubeContext is null && !host.IsSuccess)
         {
             return new SmokeResult(
                 host,
@@ -71,23 +83,70 @@ public sealed class SmokeService
 
         RunConfiguration configuration = ResolveConfiguration(
             resolvedOutput, cli, model, effort, cliVersion, defaults: defaults);
-        RunResult result = runService.Execute(
-            resolvedTaskRoot,
-            resolvedOutput,
-            configuration,
-            logger,
-            [task],
-            "smoke");
+        KubernetesSmokeBackend? backend = kubeContext is null ? null :
+            KubernetesBackendFactory?.Invoke(kubeContext) ?? new KubernetesSmokeBackend(kubeContext, KubectlExecutable);
+        try
+        {
+            RunService selectedRun = backend is null ? runService : new RunService(taskLoader,
+                backend, backend, new AgentExecutionService(backend),
+                invocationFactory: KubernetesInvocationFactory, verifierPreparation: backend);
+            RunResult result = selectedRun.Execute(
+                resolvedTaskRoot,
+                resolvedOutput,
+                configuration,
+                logger,
+                [task],
+                "smoke",
+                cancellationToken);
 
-        WriteSmokeSelection(result, task, resolvedTaskRoot);
-        return new SmokeResult(
-            host,
-            result.Status,
-            task.TaskId,
-            resolvedTaskRoot,
-            Path.Combine(task.RootPath, "task.toml"),
-            resolvedOutput,
-            0);
+            bool accepted = backend is null || KubernetesPassed(result, backend.FinalProof);
+            string status = backend is null ? result.Status : accepted ? "passed" : "qualification-failed";
+            WriteSmokeSelection(result, task, resolvedTaskRoot, status);
+            return new SmokeResult(
+                host,
+                status,
+                task.TaskId,
+                resolvedTaskRoot,
+                Path.Combine(task.RootPath, "task.toml"),
+                resolvedOutput,
+                accepted ? 0 : 1);
+        }
+        finally
+        {
+            backend?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        }
+    }
+
+    internal static bool KubernetesPassed(RunResult result, bool finalProof)
+    {
+        if (!finalProof || result.Status != "completed")
+            return false;
+        string run = Path.Combine(result.JobDirectory, result.AttemptDirectory);
+        string[] trials = Directory.EnumerateDirectories(run)
+            .Where(directory => File.Exists(Path.Combine(directory, "result.json"))).ToArray();
+        if (trials.Length != 1)
+            return false;
+        string trial = trials[0];
+        if (!new[] { "agent/result.json", "agent/stdout.log", "agent/stderr.log", "agent/trajectory.jsonl",
+            "agent/patch.diff", "verifier/trial-result.json", "verifier/stdout.log", "verifier/stderr.log",
+            "verifier/reward.json", "artifacts/model.patch" }.All(name => File.Exists(Path.Combine(trial, name))))
+            return false;
+        using JsonDocument terminal = JsonDocument.Parse(File.ReadAllText(Path.Combine(trial, "result.json")));
+        using JsonDocument reward = JsonDocument.Parse(File.ReadAllText(Path.Combine(trial, "verifier", "reward.json")));
+        RetainedRunMetadata? metadata = RetainedRunMetadataStore.Read(run);
+        AgentEvidenceSummary? agent = JsonSerializer.Deserialize<AgentEvidenceSummary>(
+            File.ReadAllText(Path.Combine(trial, "agent", "result.json")), StateJson.Options);
+        TrialResult? verified = JsonSerializer.Deserialize<TrialResult>(
+            File.ReadAllText(Path.Combine(trial, "verifier", "trial-result.json")), StateJson.Options);
+        if (metadata?.Backend != "kubernetes" || metadata.Tasks.Count != 1 || agent is null || verified is null ||
+            agent.TaskId != metadata.Tasks[0].TaskId || verified.TaskId != agent.TaskId ||
+            terminal.RootElement.GetProperty("taskId").GetString() != agent.TaskId ||
+            terminal.RootElement.GetProperty("attempt").GetInt32() != 1 ||
+            agent.Status == "unfinished" || agent.ErrorType is "AgentTimeout" or "AgentUnfinished" or AgentQuotaFailure.ErrorType ||
+            verified.Status != "passed" || verified.Metrics?.PassAt != 1)
+            return false;
+        return terminal.RootElement.GetProperty("status").GetString() == "passed" &&
+            reward.RootElement.GetProperty("reward").GetInt32() == 1;
     }
 
     internal static RunConfiguration ResolveConfiguration(
@@ -130,7 +189,8 @@ public sealed class SmokeService
     private static void WriteSmokeSelection(
         RunResult result,
         HarborTask task,
-        string taskRoot)
+        string taskRoot,
+        string? status = null)
     {
         string attemptDirectory = Path.Combine(
             result.JobDirectory,
@@ -150,7 +210,7 @@ public sealed class SmokeService
             taskRoot,
             taskId = task.TaskId,
             taskManifest = Path.Combine(task.RootPath, "task.toml"),
-            status = result.Status
+            status = status ?? result.Status
         };
         JsonSerializerOptions options = new()
         {

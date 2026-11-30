@@ -58,6 +58,7 @@ public sealed class AgentExecutionService
                 result.DebugLogDirectory,
                 Path.Combine(evidenceDirectory, "copilot-logs"));
         }
+        runner.EvidencePublished(request, summary);
         if (result.Quota is not null)
             NotifyQuota(result.Quota);
         if (status == "unfinished")
@@ -93,7 +94,10 @@ public sealed class AgentExecutionService
                     evidenceDirectory,
                     cancellationToken);
             }
-            catch (AgentExecutionException exception) when (exception.ErrorType != "QuotaPaused")
+            catch (AgentExecutionException exception) when (
+                exception.ErrorType != "QuotaPaused" &&
+                !exception.ErrorType.StartsWith("Kubernetes", StringComparison.Ordinal) &&
+                File.Exists(Path.Combine(evidenceDirectory, "result.json")))
             {
                 executionException = exception;
                 summary = JsonSerializer.Deserialize<AgentEvidenceSummary>(
@@ -784,7 +788,7 @@ public sealed partial class DockerAgentRunner : IAgentRunner
         return new GitProcessResult(process.ExitCode, output, error);
     }
 
-    private static bool IsEnvironmentVariable(string value) =>
+    internal static bool IsEnvironmentVariable(string value) =>
         value.All(character => char.IsLetterOrDigit(character) || character == '_');
 
     private sealed record GitProcessResult(

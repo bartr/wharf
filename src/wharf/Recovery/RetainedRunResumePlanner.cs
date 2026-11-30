@@ -54,6 +54,8 @@ public sealed class RetainedRunResumePlanner
 
         RetainedRunMetadata? retainedMetadata =
             RetainedRunMetadataStore.Read(resolvedRun);
+        if (retainedMetadata?.Backend == "kubernetes")
+            throw new RecoveryException("Kubernetes smoke continuation is unsupported; retained evidence remains readable");
         bool baseline = retainedMetadata?.Configuration is { NoOp: true } or { Oracle: true };
         string parentName = Directory.GetParent(resolvedRun)?.Name ?? string.Empty;
         Match arm = ParseArmName(parentName);
