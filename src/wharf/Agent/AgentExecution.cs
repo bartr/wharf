@@ -1000,7 +1000,7 @@ internal static class DockerAgentProcess
 
         var output = new System.Text.StringBuilder();
         var line = new System.Text.StringBuilder();
-        var buffer = new char[4096];
+        char[] buffer = new char[4096];
         int count;
         while ((count = await reader.ReadAsync(buffer.AsMemory(), cancellationToken)) > 0)
         {
