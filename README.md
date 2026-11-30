@@ -70,6 +70,22 @@ execution environments, and automated verification of the resulting code.
   the Go task. Smoke evidence stays in `smoke/jobs/`, separate from benchmark
   jobs. To resume an older smoke run whose retained task path no longer exists,
   specify `--tasks` with the new `smoke/smoke-tasks` path.
+- Optional single-node Kubernetes test setup (from the repository root):
+  ```bash
+  ./setup/k8s.sh
+  export PATH="$HOME/.local/bin:$PATH"
+  kubectl get nodes
+  ```
+  This requires a working Docker daemon, curl, jq, and sha256sum. It installs
+  missing k3d and kubectl binaries in `~/.local/bin`, creates a `wharf` k3d
+  cluster, merges its entries into `~/.kube/config`, and selects the
+  `k3d-wharf` context. Other entries are retained. If `KUBECONFIG` is set in
+  your shell, unset it to use this default config.
+  Existing kubectl must be within one minor version of the script's pinned
+  k3s image. It refuses to overwrite an existing cluster or conflicting
+  kubeconfig entries; inspect failures before retrying. To remove this test
+  cluster when no longer needed, run `k3d cluster delete wharf`.
+  Wharf does not yet support executing smoke on Kubernetes.
 - Prebuild the docker image cache
    ```bash
    cd ../wharf-swe
