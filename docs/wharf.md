@@ -46,7 +46,12 @@ enterprise benchmarks from Harbor task definitions.
 
 ### Experimental Kubernetes .NET smoke
 
-From the repository root:
+**Paused:** `--kube-context` is no longer registered or callable from the CLI.
+Ordinary `wharf smoke` uses Docker. The backend and the historical contract
+below are retained for future evaluation, not currently available CLI usage.
+See the [architecture discussion](../.github/tracking/2026-11-30-distributed-docker-discussion.md).
+
+Previously qualified invocation, from the repository root:
 
 ```bash
 cd smoke

@@ -492,7 +492,7 @@ public sealed class KubernetesSmokeTests
         PY
         """;
 
-    [Fact]
+    [Fact(Skip = "Kubernetes smoke CLI entry point is disabled; backend retained for future evaluation.")]
     [Trait("Category", "KubernetesLive")]
     public async Task ActualUncredentialedRunPipelinePassesUnchangedGrader()
     {

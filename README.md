@@ -96,35 +96,11 @@ execution environments, and automated verification of the resulting code.
   kubectl --kubeconfig "$HOME/.kube/config" config delete-context wharf
   ./setup/k8s.sh
   ```
-  Run the experimental Kubernetes .NET smoke path:
-  ```bash
-  cd smoke
-  wharf smoke --kube-context wharf
-  ```
-  This runs the real agent and separate pristine verifier with K=N=P=1,
-  retaining evidence in `smoke/jobs/`. It supports the validated .NET fixture
-  only, prepares its environment inside pods, and does not use Docker's
-  derived-image cache. Other smoke options remain available. Omitting
-  `--kube-context` keeps ordinary Docker smoke unchanged.
-
-  The context needs the single Ready Linux amd64 node, the 1024-PID policy,
-  sufficient capacity, and namespace/pod/exec/NetworkPolicy permissions,
-  including identity and policy watches. Verifier deny-egress is tested
-  before hidden input transfer and again before accepting its result, but
-  remains **experimental**: NetworkPolicy permits node traffic and relies on
-  trusted cluster administration and its CNI. It is not Docker
-  `--network none` equivalence or comparative benchmark evidence.
-  Root preparation is separate from capability-free UID-1000 commands.
-  Credentials travel through exec stdin, not Kubernetes Secrets or retained
-  configuration. Kubernetes exit zero requires a passing, fully retained
-  trial and final policy proof. Failed required retention holds owned
-  resources for explicit recovery; inspect the retained failure evidence
-  before cleanup. Kubernetes resume/batch continuation is unsupported.
-  See [the runtime contract](docs/wharf.md) for details.
-
-  Use `kubectl config get-contexts` to list context names; `default` is not
-  a special value. Real agent calls consume provider quota; qualification
-  used an internal uncredentialed agent, not a paid smoke trial.
+  Kubernetes smoke execution is paused: `--kube-context` is disabled and
+  rejected by the CLI. The setup script and experimental backend remain for
+  future evaluation; ordinary `wharf smoke` continues to use Docker.
+  See [the retained runtime contract](docs/wharf.md#experimental-kubernetes-net-smoke)
+  and [architecture discussion](.github/tracking/2026-11-30-distributed-docker-discussion.md).
 - Prebuild the docker image cache
    ```bash
    cd ../wharf-swe

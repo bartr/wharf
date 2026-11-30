@@ -116,14 +116,16 @@ candidates have starting evidence, not a claim that every benefit is measured.
 
 ### Changes we did not keep
 
-These three changes were implemented and later retired, rather than merely
-proposed and never adopted. Removing complexity is also an improvement decision.
+These changes were implemented and later retired or paused, rather than merely
+proposed and never adopted. Removing or declining to expand complexity is also
+an improvement decision.
 
-| Retired change | Why it did not earn its place | Decision / preserved behavior |
+| Retired or paused change | Why it did not earn its place | Decision / preserved behavior |
 |---|---|---|
 | [**Container CPU controls**](#container-cpu-controls-remove-a-plausible-hypothesis-without-useful-benefit) | A plausible resource-control hypothesis did not provide useful benefit worth the configuration and affinity machinery. | Remove flag, config, environment input, probing and affinity; retain N/P, memory/PID limits and historical evidence. |
 | [**Per-run configuration manifests**](#run-configuration-remove-per-run-manifests-keep-useful-defaults) | Another per-run authoring, validation and precedence surface added unnecessary complexity. | Replace run manifests with user defaults; preserve effective configuration, task checksums and immutable resume policy. |
 | [**CLI-version environment variables**](#cli-version-environment-variables-a-completed-correction) | A generic ambient pin could carry one provider's version into another provider's invocation. | Reject retired variables; use an explicit flag or selected-provider latest and retain effective version identity. |
+| [**Kubernetes Harbor runtime spike**](#kubernetes-harbor-runtime-pause-a-working-spike-that-does-not-fit-the-operating-contract) | Trusted root preparation conflicted with the intended enterprise posture, while tested deny-egress did not reproduce Docker's network-none isolation. | Disable the CLI flag; preserve backend code, tests and evidence. Investigate distributed Docker execution separately, without treating it as a solution to all root restrictions. |
 
 ## Case details
 
@@ -912,6 +914,66 @@ retained rows and costed denominators, not a mixture of reporting snapshots.
 The loop is not a mechanism for justifying every idea we implement. "Keep the
 improvement" also means revising or removing a change that does not demonstrate
 useful value. A rejected hypothesis is reusable knowledge, not wasted work.
+
+#### Kubernetes Harbor runtime: pause a working spike that does not fit the operating contract
+
+The intended destination was a Kubernetes runtime for Harbor tasks, with
+smoke as the first end-to-end proving ground. The spike worked within that
+initial scope: it ran the .NET smoke agent and a separate pristine verifier,
+retained binary patches and results, and passed focused unit and live checks.
+That established bounded functional feasibility, not a general Harbor runtime,
+enterprise suitability or Docker equivalence. The
+[implementation review](../.github/tracking/2026-11-29-kubernetes-smoke-implementation-review.md)
+records what was qualified and what remained unmeasured.
+
+**Root was an operating-model concern, not just an implementation detail.**
+Agent and verifier commands ran as UID 1000 without effective capabilities or
+new privileges, but preparation and trusted PID-1 process supervision required
+root and selected capabilities. Non-root commands did not make the entire pod
+non-root. The project lead identified this as a poor fit for enterprises that
+prohibit root containers; successful execution on our own cluster did not
+resolve that adoption constraint. This is a target-policy concern, not a
+survey finding about every enterprise.
+
+**Networking changed the evaluation contract.** The spike actively tested
+verifier deny-egress before hidden inputs arrived and through final acceptance.
+That was stronger evidence than merely creating a NetworkPolicy, but it was
+not Docker `--network none`: enforcement depended on the CNI, permitted node
+traffic, and assumed trusted cluster administration without out-of-band
+enforcement changes. There was also no transaction coupling a successful
+probe to hidden-input transfer. A proxy sidecar alone would not close that
+gap: containers in a pod share networking, so preventing bypass still needs
+an independent enforcement boundary.
+
+Repeated preparation was a secondary cost. Two observed runs took about
+20.7 seconds from backend start to the agent baseline, with the pod ready in
+about 1.3 seconds. Most of the time was repeated pod-local setup and CLI
+installation rather than intrinsic Kubernetes startup overhead. Docker's
+prepared-image reuse was not carried into the spike. Fixing caching alone
+would not address the root and isolation concerns.
+
+**Decision:** pause the Kubernetes execution surface rather than expand a
+working prototype into general Harbor support. Comment out registration of
+`--kube-context`, reject it at CLI parsing and omit it from help; retain the
+backend, setup, historical qualification evidence and backend tests for future
+use. The CLI-dependent live test is explicitly skipped while the entry point
+is disabled. Ordinary Docker smoke remains available.
+
+The alternative discussed was distributing whole trials across Docker hosts,
+potentially splitting the CLI/controller into `wharf` and a host-local
+`wharfd` execution service. This is a research direction, not an approved
+architecture or a demonstrated simpler implementation. Existing Docker
+execution also uses trusted root operations, and daemon access is highly
+privileged; changing orchestration does not satisfy a blanket no-root policy
+by itself. The precise enterprise policy, authentication, durable ownership,
+disconnect recovery and evidence transfer remain open in the
+[discussion record](../.github/tracking/2026-11-30-distributed-docker-discussion.md).
+
+**Reusable lesson:** a passing spike can expose the wrong operating model.
+Keep the evidence and domain learning without treating implementation effort
+as a reason to ship weaker isolation or an unacceptable deployment posture.
+This is a fit decision, not a claim that Kubernetes cannot support secure
+evaluation or that a Docker-worker alternative has already earned adoption.
 
 #### Container CPU controls: remove a plausible hypothesis without useful benefit
 

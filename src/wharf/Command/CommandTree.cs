@@ -958,7 +958,8 @@ public static class CommandTree
         command.Options.Add(model);
         command.Options.Add(effort);
         command.Options.Add(cliVersion);
-        command.Options.Add(kubeContext);
+        // Kubernetes smoke is paused; retain the backend for future evaluation.
+        // command.Options.Add(kubeContext);
         command.SetAction(parseResult =>
         {
             try
@@ -983,7 +984,8 @@ public static class CommandTree
                         ["WHARF_CONTAINER_CPUS"] = Environment.GetEnvironmentVariable("WHARF_CONTAINER_CPUS")
                     });
                 UserConfiguration defaults = UserConfigurationLoader.Load();
-                string? contextName = parseResult.GetValue(kubeContext);
+                string? contextName = parseResult.GetResult(kubeContext) is null
+                    ? null : parseResult.GetValue(kubeContext);
                 HostCheckReport host;
                 if (contextName is null)
                 {

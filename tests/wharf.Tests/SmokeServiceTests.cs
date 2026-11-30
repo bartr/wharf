@@ -194,27 +194,29 @@ public sealed class SmokeServiceTests
     }
 
     [Fact]
-    public void KubernetesSmokeAcceptsExplicitContextAndRunSelection()
+    public void SmokeRejectsDisabledKubernetesContext()
     {
         RootCommand root = CommandTree.Create(new WharfConfiguration());
         var parsed = root.Parse(["smoke", "--kube-context", "context with spaces;echo unsafe",
             "--tasks", "smoke/smoke-tasks", "--include", "smoke-dotnet", "--cli-version", "1.0.117", "--json"]);
-        Assert.Empty(parsed.Errors);
+        Assert.Contains(parsed.Errors, error => error.Message.Contains("--kube-context"));
+        Assert.DoesNotContain(root.Subcommands.Single(item => item.Name == "smoke").Options,
+            option => option.Name == "--kube-context");
     }
 
     [Fact]
-    public async Task KubernetesSmokeRejectsHostOverride()
+    public async Task DisabledKubernetesContextDoesNotStartExecution()
     {
         var result = await InvokeKubernetesProbe(0,
             "smoke", "--kube-context", "wharf", "--allow-unsupported-host");
 
-        Assert.Equal(2, result.ExitCode);
-        Assert.Contains("does not override Kubernetes admission", result.Error);
+        Assert.Equal(1, result.ExitCode);
+        Assert.Contains("--kube-context", result.Error);
         Assert.DoesNotContain("argument:<", result.Output);
     }
 
     [Fact]
-    public async Task KubernetesProbeRejectsEmptyContext()
+    public async Task DisabledKubernetesContextRejectsEmptyValue()
     {
         var result = await InvokeKubernetesProbe(0, "smoke", "--kube-context", "");
 
@@ -223,15 +225,12 @@ public sealed class SmokeServiceTests
     }
 
     [Fact]
-    public async Task KubernetesProbeHonorsCancellationBeforeStarting()
+    public async Task SmokeHelpDoesNotAdvertiseKubernetesContext()
     {
-        using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
-        RootCommand root = CommandTree.Create(new WharfConfiguration(), cancellation.Token);
+        var result = await InvokeKubernetesProbe(0, "smoke", "--help");
 
-        int exitCode = await root.Parse(["smoke", "--kube-context", "k3d-wharf"]).InvokeAsync();
-
-        Assert.Equal(130, exitCode);
+        Assert.Equal(0, result.ExitCode);
+        Assert.DoesNotContain("--kube-context", result.Output);
     }
 
     [Fact]
