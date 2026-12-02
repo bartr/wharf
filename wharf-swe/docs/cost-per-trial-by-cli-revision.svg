@@ -74,9 +74,9 @@
 <text transform="translate(30 290) rotate(-90)" text-anchor="middle" font-size="16">USD per costed trial</text>
 <polyline data-model="hydrafusion" points="95.00,393.53 134.17,393.21 173.33,387.29 212.50,368.28 290.83,400.40 330.00,384.27 369.17,389.31 408.33,373.33 447.50,370.68 486.67,407.23 525.83,401.43 565.00,407.77 604.17,403.94 643.33,414.60 682.50,416.92 721.67,419.01 760.83,410.35 800.00,411.29 839.17,405.93 878.33,396.68 917.50,409.60 956.67,410.97 995.83,410.52 1035.00,409.62" fill="none" stroke="#d55e00" stroke-width="2" stroke-opacity="0.8"/>
 <polyline data-model="gpt-6.1-sol" points="95.00,420.30 369.17,417.37 486.67,417.63 604.17,425.43 643.33,424.49 682.50,427.50 721.67,425.18 760.83,429.18 800.00,423.49 839.17,423.97 878.33,426.86 917.50,428.41 956.67,431.93 995.83,427.42 1035.00,425.60" fill="none" stroke="#0072b2" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="gpt-6-astra" points="95.00,122.26 369.17,144.75 486.67,122.32 604.17,149.67 800.00,171.86 917.50,170.34" fill="none" stroke="#009e73" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="gpt-6-astra" points="95.00,122.26 369.17,144.75 486.67,122.32 604.17,149.67 800.00,171.86 917.50,170.34 1035.00,197.42" fill="none" stroke="#009e73" stroke-width="2" stroke-opacity="0.8"/>
 <polyline data-model="gpt-6-luna" points="95.00,475.70 369.17,475.88 486.67,475.77 604.17,475.52 643.33,476.20 682.50,476.17 721.67,476.28 760.83,476.34 800.00,475.73 839.17,475.60 878.33,475.98 917.50,475.92 956.67,476.25 995.83,476.18 1035.00,476.18" fill="none" stroke="#cc79a7" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="claude-opus-5.5" points="95.00,335.86 369.17,350.12 486.67,335.62 604.17,344.65 800.00,346.05 917.50,337.76" fill="none" stroke="#9467bd" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="claude-opus-5.5" points="95.00,335.86 369.17,350.12 486.67,335.62 604.17,344.65 800.00,346.05 917.50,337.76 1035.00,344.05" fill="none" stroke="#9467bd" stroke-width="2" stroke-opacity="0.8"/>
 <g data-arm="copilot-claude-opus-5.5-default-1.0.102" data-revision="102" data-passes="48" data-trials="56" data-metric="cost_per_trial" data-value="0.4785071428571428571428571429" data-costed-trials="56" transform="translate(369.17 350.12)">
 <title>Claude Opus 5.5 | CLI 1.0.102 | USD per costed trial: $0.4785 | 48/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
@@ -95,6 +95,10 @@
 </g>
 <g data-arm="copilot-claude-opus-5.5-default-1.0.116" data-revision="116" data-passes="50" data-trials="56" data-metric="cost_per_trial" data-value="0.5240357142857142857142857143" data-costed-trials="56" transform="translate(917.50 337.76)">
 <title>Claude Opus 5.5 | CLI 1.0.116 | USD per costed trial: $0.5240 | 50/56 passing trials | Cost coverage: 56/56</title>
+<polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
+</g>
+<g data-arm="copilot-claude-opus-5.5-default-1.0.119" data-revision="119" data-passes="50" data-trials="56" data-metric="cost_per_trial" data-value="0.5008625" data-costed-trials="56" transform="translate(1035.00 344.05)">
+<title>Claude Opus 5.5 | CLI 1.0.119 | USD per costed trial: $0.5009 | 50/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
 </g>
 <g data-arm="copilot-claude-opus-5.5-default-1.0.95" data-revision="95" data-passes="49" data-trials="56" data-metric="cost_per_trial" data-value="0.5310375" data-costed-trials="56" transform="translate(95.00 335.86)">
@@ -119,6 +123,10 @@
 </g>
 <g data-arm="copilot-gpt-6-astra-default-1.0.116" data-revision="116" data-passes="55" data-trials="56" data-metric="cost_per_trial" data-value="1.140855357142857142857142857" data-costed-trials="56" transform="translate(917.50 170.34)">
 <title>GPT-6 Astra | CLI 1.0.116 | USD per costed trial: $1.1409 | 55/56 passing trials | Cost coverage: 56/56</title>
+<polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
+</g>
+<g data-arm="copilot-gpt-6-astra-default-1.0.119" data-revision="119" data-passes="55" data-trials="56" data-metric="cost_per_trial" data-value="1.041071428571428571428571429" data-costed-trials="56" transform="translate(1035.00 197.42)">
+<title>GPT-6 Astra | CLI 1.0.119 | USD per costed trial: $1.0411 | 55/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
 </g>
 <g data-arm="copilot-gpt-6-astra-default-1.0.95" data-revision="95" data-passes="54" data-trials="56" data-metric="cost_per_trial" data-value="1.317982142857142857142857143" data-costed-trials="56" transform="translate(95.00 122.26)">

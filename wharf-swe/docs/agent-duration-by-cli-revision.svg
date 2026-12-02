@@ -90,9 +90,9 @@
 <text transform="translate(30 290) rotate(-90)" text-anchor="middle" font-size="16">p90 agent time (m:ss)</text>
 <polyline data-model="hydrafusion" points="95.00,276.19 134.17,265.01 173.33,250.74 212.50,318.18 290.83,276.19 330.00,326.80 369.17,299.86 408.33,311.91 447.50,355.01 486.67,353.99 525.83,222.69 565.00,261.90 604.17,247.73 643.33,228.76 682.50,264.68 721.67,281.98 760.83,281.15 800.00,240.33 839.17,187.65 878.33,162.45 917.50,212.55 956.67,268.30 995.83,112.36 1035.00,187.27" fill="none" stroke="#d55e00" stroke-width="2" stroke-opacity="0.8"/>
 <polyline data-model="gpt-6.1-sol" points="95.00,280.51 369.17,273.62 486.67,336.11 604.17,332.49 643.33,322.75 682.50,336.17 721.67,331.80 760.83,351.86 800.00,288.95 839.17,289.81 878.33,287.06 917.50,289.12 956.67,303.95 995.83,283.00 1035.00,278.70" fill="none" stroke="#0072b2" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="gpt-6-astra" points="95.00,321.19 369.17,313.95 486.67,363.71 604.17,329.91 800.00,289.39 917.50,298.86" fill="none" stroke="#009e73" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="gpt-6-astra" points="95.00,321.19 369.17,313.95 486.67,363.71 604.17,329.91 800.00,289.39 917.50,298.86 1035.00,302.87" fill="none" stroke="#009e73" stroke-width="2" stroke-opacity="0.8"/>
 <polyline data-model="gpt-6-luna" points="95.00,318.77 369.17,324.66 486.67,358.58 604.17,354.15 643.33,363.35 682.50,367.26 721.67,356.00 760.83,374.78 800.00,318.73 839.17,329.42 878.33,354.32 917.50,338.62 956.67,352.01 995.83,344.50 1035.00,348.90" fill="none" stroke="#cc79a7" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="claude-opus-5.5" points="95.00,346.20 369.17,335.98 486.67,388.30 604.17,386.69 800.00,337.24 917.50,351.17" fill="none" stroke="#9467bd" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="claude-opus-5.5" points="95.00,346.20 369.17,335.98 486.67,388.30 604.17,386.69 800.00,337.24 917.50,351.17 1035.00,343.10" fill="none" stroke="#9467bd" stroke-width="2" stroke-opacity="0.8"/>
 <g data-arm="copilot-claude-opus-5.5-default-1.0.102" data-revision="102" data-passes="48" data-trials="56" data-metric="agent_p90_seconds" data-value="341.093" data-costed-trials="56" transform="translate(369.17 335.98)">
 <title>Claude Opus 5.5 | CLI 1.0.102 | p90 agent time (m:ss): 5:41 | 48/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
@@ -111,6 +111,10 @@
 </g>
 <g data-arm="copilot-claude-opus-5.5-default-1.0.116" data-revision="116" data-passes="50" data-trials="56" data-metric="agent_p90_seconds" data-value="305.1135" data-costed-trials="56" transform="translate(917.50 351.17)">
 <title>Claude Opus 5.5 | CLI 1.0.116 | p90 agent time (m:ss): 5:05 | 50/56 passing trials | Cost coverage: 56/56</title>
+<polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
+</g>
+<g data-arm="copilot-claude-opus-5.5-default-1.0.119" data-revision="119" data-passes="50" data-trials="56" data-metric="agent_p90_seconds" data-value="324.248" data-costed-trials="56" transform="translate(1035.00 343.10)">
+<title>Claude Opus 5.5 | CLI 1.0.119 | p90 agent time (m:ss): 5:24 | 50/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
 </g>
 <g data-arm="copilot-claude-opus-5.5-default-1.0.95" data-revision="95" data-passes="49" data-trials="56" data-metric="agent_p90_seconds" data-value="316.898" data-costed-trials="56" transform="translate(95.00 346.20)">
@@ -135,6 +139,10 @@
 </g>
 <g data-arm="copilot-gpt-6-astra-default-1.0.116" data-revision="116" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="429.026" data-costed-trials="56" transform="translate(917.50 298.86)">
 <title>GPT-6 Astra | CLI 1.0.116 | p90 agent time (m:ss): 7:09 | 55/56 passing trials | Cost coverage: 56/56</title>
+<polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
+</g>
+<g data-arm="copilot-gpt-6-astra-default-1.0.119" data-revision="119" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="419.530" data-costed-trials="56" transform="translate(1035.00 302.87)">
+<title>GPT-6 Astra | CLI 1.0.119 | p90 agent time (m:ss): 7:00 | 55/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
 </g>
 <g data-arm="copilot-gpt-6-astra-default-1.0.95" data-revision="95" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="376.1265" data-costed-trials="56" transform="translate(95.00 321.19)">

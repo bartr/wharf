@@ -76,9 +76,9 @@
 <text transform="translate(30 290) rotate(-90)" text-anchor="middle" font-size="16">Passing trials (out of 56)</text>
 <polyline data-model="hydrafusion" points="95.00,337.50 134.17,195.00 173.33,290.00 212.50,195.00 290.83,242.50 330.00,290.00 369.17,337.50 408.33,337.50 447.50,337.50 486.67,290.00 525.83,337.50 565.00,195.00 604.17,147.50 643.33,147.50 682.50,242.50 721.67,100.00 760.83,100.00 800.00,147.50 839.17,337.50 878.33,242.50 917.50,242.50 956.67,242.50 995.83,195.00 1035.00,337.50" fill="none" stroke="#d55e00" stroke-width="2" stroke-opacity="0.8"/>
 <polyline data-model="gpt-6.1-sol" points="95.00,195.00 369.17,147.50 486.67,147.50 604.17,100.00 643.33,147.50 682.50,100.00 721.67,100.00 760.83,100.00 800.00,100.00 839.17,100.00 878.33,147.50 917.50,100.00 956.67,100.00 995.83,147.50 1035.00,147.50" fill="none" stroke="#0072b2" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="gpt-6-astra" points="95.00,195.00 369.17,100.00 486.67,195.00 604.17,100.00 800.00,100.00 917.50,147.50" fill="none" stroke="#009e73" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="gpt-6-astra" points="95.00,195.00 369.17,100.00 486.67,195.00 604.17,100.00 800.00,100.00 917.50,147.50 1035.00,147.50" fill="none" stroke="#009e73" stroke-width="2" stroke-opacity="0.8"/>
 <polyline data-model="gpt-6-luna" points="95.00,195.00 369.17,385.00 486.67,480.00 604.17,195.00 643.33,385.00 682.50,337.50 721.67,337.50 760.83,337.50 800.00,242.50 839.17,337.50 878.33,337.50 917.50,480.00 956.67,242.50 995.83,337.50 1035.00,290.00" fill="none" stroke="#cc79a7" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="claude-opus-5.5" points="95.00,432.50 369.17,480.00 486.67,290.00 604.17,480.00 800.00,337.50 917.50,385.00" fill="none" stroke="#9467bd" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="claude-opus-5.5" points="95.00,432.50 369.17,480.00 486.67,290.00 604.17,480.00 800.00,337.50 917.50,385.00 1035.00,385.00" fill="none" stroke="#9467bd" stroke-width="2" stroke-opacity="0.8"/>
 <g data-arm="copilot-claude-opus-5.5-default-1.0.102" data-revision="102" data-passes="48" data-trials="56" data-metric="passes" data-value="48" data-costed-trials="56" transform="translate(369.17 480.00)">
 <title>Claude Opus 5.5 | CLI 1.0.102 | Passing trials (out of 56): 48 | 48/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
@@ -97,6 +97,10 @@
 </g>
 <g data-arm="copilot-claude-opus-5.5-default-1.0.116" data-revision="116" data-passes="50" data-trials="56" data-metric="passes" data-value="50" data-costed-trials="56" transform="translate(917.50 385.00)">
 <title>Claude Opus 5.5 | CLI 1.0.116 | Passing trials (out of 56): 50 | 50/56 passing trials | Cost coverage: 56/56</title>
+<polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
+</g>
+<g data-arm="copilot-claude-opus-5.5-default-1.0.119" data-revision="119" data-passes="50" data-trials="56" data-metric="passes" data-value="50" data-costed-trials="56" transform="translate(1035.00 385.00)">
+<title>Claude Opus 5.5 | CLI 1.0.119 | Passing trials (out of 56): 50 | 50/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
 </g>
 <g data-arm="copilot-claude-opus-5.5-default-1.0.95" data-revision="95" data-passes="49" data-trials="56" data-metric="passes" data-value="49" data-costed-trials="56" transform="translate(95.00 432.50)">
@@ -121,6 +125,10 @@
 </g>
 <g data-arm="copilot-gpt-6-astra-default-1.0.116" data-revision="116" data-passes="55" data-trials="56" data-metric="passes" data-value="55" data-costed-trials="56" transform="translate(917.50 147.50)">
 <title>GPT-6 Astra | CLI 1.0.116 | Passing trials (out of 56): 55 | 55/56 passing trials | Cost coverage: 56/56</title>
+<polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
+</g>
+<g data-arm="copilot-gpt-6-astra-default-1.0.119" data-revision="119" data-passes="55" data-trials="56" data-metric="passes" data-value="55" data-costed-trials="56" transform="translate(1035.00 147.50)">
+<title>GPT-6 Astra | CLI 1.0.119 | Passing trials (out of 56): 55 | 55/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
 </g>
 <g data-arm="copilot-gpt-6-astra-default-1.0.95" data-revision="95" data-passes="54" data-trials="56" data-metric="passes" data-value="54" data-costed-trials="56" transform="translate(95.00 195.00)">
