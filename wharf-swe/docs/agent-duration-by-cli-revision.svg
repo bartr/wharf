@@ -1,327 +1,359 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1100" height="730" viewBox="0 0 1100 730" role="img" aria-labelledby="title description">
 <title id="title">WharfSWE p90 agent duration by Copilot CLI revision</title>
-<desc id="description">Selected WharfSWE models, with one point per completed 56-trial arm. X is the revision of CLI 1.0.x; Y shows p90 agent time (m:ss). The X axis starts at revision 95. Y axis: 0:00 to 13:00. Lines join observed runs only.</desc>
+<desc id="description">Selected WharfSWE models, with one point per completed 56-trial arm. X is the revision of CLI 1.0.x; Y shows p90 agent time (m:ss). The X axis starts at revision 95. Y axis: 0:00 to 15:00. Lines join observed runs only.</desc>
 <rect width="1100" height="730" fill="white"/>
 <g font-family="sans-serif" fill="#222222">
 <text x="550" y="34" text-anchor="middle" font-size="24" font-weight="bold">WharfSWE p90 agent duration by Copilot CLI revision</text>
-<text x="550" y="60" text-anchor="middle" font-size="14">Selected models | 14 tasks x 4 attempts per run | Y axis: 0:00-13:00</text>
+<text x="550" y="60" text-anchor="middle" font-size="14">Selected models | 14 tasks x 4 attempts per run | Y axis: 0:00-15:00</text>
 <path d="M95 480.00H1035" stroke="#dddddd"/>
 <text x="80" y="485.00" text-anchor="end" font-size="14">0:00</text>
-<path d="M95 450.77H1035" stroke="#dddddd"/>
-<text x="80" y="455.77" text-anchor="end" font-size="14">1:00</text>
-<path d="M95 421.54H1035" stroke="#dddddd"/>
-<text x="80" y="426.54" text-anchor="end" font-size="14">2:00</text>
-<path d="M95 392.31H1035" stroke="#dddddd"/>
-<text x="80" y="397.31" text-anchor="end" font-size="14">3:00</text>
-<path d="M95 363.08H1035" stroke="#dddddd"/>
-<text x="80" y="368.08" text-anchor="end" font-size="14">4:00</text>
-<path d="M95 333.85H1035" stroke="#dddddd"/>
-<text x="80" y="338.85" text-anchor="end" font-size="14">5:00</text>
-<path d="M95 304.62H1035" stroke="#dddddd"/>
-<text x="80" y="309.62" text-anchor="end" font-size="14">6:00</text>
-<path d="M95 275.38H1035" stroke="#dddddd"/>
-<text x="80" y="280.38" text-anchor="end" font-size="14">7:00</text>
-<path d="M95 246.15H1035" stroke="#dddddd"/>
-<text x="80" y="251.15" text-anchor="end" font-size="14">8:00</text>
-<path d="M95 216.92H1035" stroke="#dddddd"/>
-<text x="80" y="221.92" text-anchor="end" font-size="14">9:00</text>
-<path d="M95 187.69H1035" stroke="#dddddd"/>
-<text x="80" y="192.69" text-anchor="end" font-size="14">10:00</text>
-<path d="M95 158.46H1035" stroke="#dddddd"/>
-<text x="80" y="163.46" text-anchor="end" font-size="14">11:00</text>
-<path d="M95 129.23H1035" stroke="#dddddd"/>
-<text x="80" y="134.23" text-anchor="end" font-size="14">12:00</text>
+<path d="M95 454.67H1035" stroke="#dddddd"/>
+<text x="80" y="459.67" text-anchor="end" font-size="14">1:00</text>
+<path d="M95 429.33H1035" stroke="#dddddd"/>
+<text x="80" y="434.33" text-anchor="end" font-size="14">2:00</text>
+<path d="M95 404.00H1035" stroke="#dddddd"/>
+<text x="80" y="409.00" text-anchor="end" font-size="14">3:00</text>
+<path d="M95 378.67H1035" stroke="#dddddd"/>
+<text x="80" y="383.67" text-anchor="end" font-size="14">4:00</text>
+<path d="M95 353.33H1035" stroke="#dddddd"/>
+<text x="80" y="358.33" text-anchor="end" font-size="14">5:00</text>
+<path d="M95 328.00H1035" stroke="#dddddd"/>
+<text x="80" y="333.00" text-anchor="end" font-size="14">6:00</text>
+<path d="M95 302.67H1035" stroke="#dddddd"/>
+<text x="80" y="307.67" text-anchor="end" font-size="14">7:00</text>
+<path d="M95 277.33H1035" stroke="#dddddd"/>
+<text x="80" y="282.33" text-anchor="end" font-size="14">8:00</text>
+<path d="M95 252.00H1035" stroke="#dddddd"/>
+<text x="80" y="257.00" text-anchor="end" font-size="14">9:00</text>
+<path d="M95 226.67H1035" stroke="#dddddd"/>
+<text x="80" y="231.67" text-anchor="end" font-size="14">10:00</text>
+<path d="M95 201.33H1035" stroke="#dddddd"/>
+<text x="80" y="206.33" text-anchor="end" font-size="14">11:00</text>
+<path d="M95 176.00H1035" stroke="#dddddd"/>
+<text x="80" y="181.00" text-anchor="end" font-size="14">12:00</text>
+<path d="M95 150.67H1035" stroke="#dddddd"/>
+<text x="80" y="155.67" text-anchor="end" font-size="14">13:00</text>
+<path d="M95 125.33H1035" stroke="#dddddd"/>
+<text x="80" y="130.33" text-anchor="end" font-size="14">14:00</text>
 <path d="M95 100.00H1035" stroke="#dddddd"/>
-<text x="80" y="105.00" text-anchor="end" font-size="14">13:00</text>
+<text x="80" y="105.00" text-anchor="end" font-size="14">15:00</text>
 <path d="M95.00 100V480" stroke="#eeeeee"/>
 <text x="95.00" y="504" text-anchor="middle" font-size="13">95</text>
-<path d="M137.73 100V480" stroke="#eeeeee"/>
-<text x="137.73" y="504" text-anchor="middle" font-size="13">96</text>
-<path d="M180.45 100V480" stroke="#eeeeee"/>
-<text x="180.45" y="504" text-anchor="middle" font-size="13">97</text>
-<path d="M223.18 100V480" stroke="#eeeeee"/>
-<text x="223.18" y="504" text-anchor="middle" font-size="13">98</text>
-<path d="M308.64 100V480" stroke="#eeeeee"/>
-<text x="308.64" y="504" text-anchor="middle" font-size="13">100</text>
-<path d="M351.36 100V480" stroke="#eeeeee"/>
-<text x="351.36" y="504" text-anchor="middle" font-size="13">101</text>
-<path d="M394.09 100V480" stroke="#eeeeee"/>
-<text x="394.09" y="504" text-anchor="middle" font-size="13">102</text>
-<path d="M436.82 100V480" stroke="#eeeeee"/>
-<text x="436.82" y="504" text-anchor="middle" font-size="13">103</text>
-<path d="M479.55 100V480" stroke="#eeeeee"/>
-<text x="479.55" y="504" text-anchor="middle" font-size="13">104</text>
-<path d="M522.27 100V480" stroke="#eeeeee"/>
-<text x="522.27" y="504" text-anchor="middle" font-size="13">105</text>
+<path d="M134.17 100V480" stroke="#eeeeee"/>
+<text x="134.17" y="504" text-anchor="middle" font-size="13">96</text>
+<path d="M173.33 100V480" stroke="#eeeeee"/>
+<text x="173.33" y="504" text-anchor="middle" font-size="13">97</text>
+<path d="M212.50 100V480" stroke="#eeeeee"/>
+<text x="212.50" y="504" text-anchor="middle" font-size="13">98</text>
+<path d="M290.83 100V480" stroke="#eeeeee"/>
+<text x="290.83" y="504" text-anchor="middle" font-size="13">100</text>
+<path d="M330.00 100V480" stroke="#eeeeee"/>
+<text x="330.00" y="504" text-anchor="middle" font-size="13">101</text>
+<path d="M369.17 100V480" stroke="#eeeeee"/>
+<text x="369.17" y="504" text-anchor="middle" font-size="13">102</text>
+<path d="M408.33 100V480" stroke="#eeeeee"/>
+<text x="408.33" y="504" text-anchor="middle" font-size="13">103</text>
+<path d="M447.50 100V480" stroke="#eeeeee"/>
+<text x="447.50" y="504" text-anchor="middle" font-size="13">104</text>
+<path d="M486.67 100V480" stroke="#eeeeee"/>
+<text x="486.67" y="504" text-anchor="middle" font-size="13">105</text>
+<path d="M525.83 100V480" stroke="#eeeeee"/>
+<text x="525.83" y="504" text-anchor="middle" font-size="13">106</text>
 <path d="M565.00 100V480" stroke="#eeeeee"/>
-<text x="565.00" y="504" text-anchor="middle" font-size="13">106</text>
-<path d="M607.73 100V480" stroke="#eeeeee"/>
-<text x="607.73" y="504" text-anchor="middle" font-size="13">107</text>
-<path d="M650.45 100V480" stroke="#eeeeee"/>
-<text x="650.45" y="504" text-anchor="middle" font-size="13">108</text>
-<path d="M693.18 100V480" stroke="#eeeeee"/>
-<text x="693.18" y="504" text-anchor="middle" font-size="13">109</text>
-<path d="M735.91 100V480" stroke="#eeeeee"/>
-<text x="735.91" y="504" text-anchor="middle" font-size="13">110</text>
-<path d="M778.64 100V480" stroke="#eeeeee"/>
-<text x="778.64" y="504" text-anchor="middle" font-size="13">111</text>
-<path d="M821.36 100V480" stroke="#eeeeee"/>
-<text x="821.36" y="504" text-anchor="middle" font-size="13">112</text>
-<path d="M864.09 100V480" stroke="#eeeeee"/>
-<text x="864.09" y="504" text-anchor="middle" font-size="13">113</text>
-<path d="M906.82 100V480" stroke="#eeeeee"/>
-<text x="906.82" y="504" text-anchor="middle" font-size="13">114</text>
-<path d="M949.55 100V480" stroke="#eeeeee"/>
-<text x="949.55" y="504" text-anchor="middle" font-size="13">115</text>
-<path d="M992.27 100V480" stroke="#eeeeee"/>
-<text x="992.27" y="504" text-anchor="middle" font-size="13">116</text>
+<text x="565.00" y="504" text-anchor="middle" font-size="13">107</text>
+<path d="M604.17 100V480" stroke="#eeeeee"/>
+<text x="604.17" y="504" text-anchor="middle" font-size="13">108</text>
+<path d="M643.33 100V480" stroke="#eeeeee"/>
+<text x="643.33" y="504" text-anchor="middle" font-size="13">109</text>
+<path d="M682.50 100V480" stroke="#eeeeee"/>
+<text x="682.50" y="504" text-anchor="middle" font-size="13">110</text>
+<path d="M721.67 100V480" stroke="#eeeeee"/>
+<text x="721.67" y="504" text-anchor="middle" font-size="13">111</text>
+<path d="M760.83 100V480" stroke="#eeeeee"/>
+<text x="760.83" y="504" text-anchor="middle" font-size="13">112</text>
+<path d="M800.00 100V480" stroke="#eeeeee"/>
+<text x="800.00" y="504" text-anchor="middle" font-size="13">113</text>
+<path d="M839.17 100V480" stroke="#eeeeee"/>
+<text x="839.17" y="504" text-anchor="middle" font-size="13">114</text>
+<path d="M878.33 100V480" stroke="#eeeeee"/>
+<text x="878.33" y="504" text-anchor="middle" font-size="13">115</text>
+<path d="M917.50 100V480" stroke="#eeeeee"/>
+<text x="917.50" y="504" text-anchor="middle" font-size="13">116</text>
+<path d="M956.67 100V480" stroke="#eeeeee"/>
+<text x="956.67" y="504" text-anchor="middle" font-size="13">117</text>
+<path d="M995.83 100V480" stroke="#eeeeee"/>
+<text x="995.83" y="504" text-anchor="middle" font-size="13">118</text>
 <path d="M1035.00 100V480" stroke="#eeeeee"/>
-<text x="1035.00" y="504" text-anchor="middle" font-size="13">117</text>
+<text x="1035.00" y="504" text-anchor="middle" font-size="13">119</text>
 <path d="M95 95V480H1040" fill="none" stroke="#777777"/>
 <text x="565" y="535" text-anchor="middle" font-size="16">Copilot CLI revision (1.0.x)</text>
 <text transform="translate(30 290) rotate(-90)" text-anchor="middle" font-size="16">p90 agent time (m:ss)</text>
-<polyline data-model="hydrafusion" points="95.00,244.84 137.73,231.93 180.45,215.46 223.18,293.29 308.64,244.83 351.36,303.23 394.09,272.15 436.82,286.05 479.55,335.79 522.27,334.61 565.00,183.11 607.73,228.34 650.45,212.00 693.18,190.10 735.91,231.55 778.64,251.52 821.36,250.56 864.09,203.46 906.82,142.67 949.55,113.59 992.27,171.40 1035.00,235.74" fill="none" stroke="#d55e00" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="gpt-6.1-sol" points="95.00,249.82 394.09,241.87 522.27,313.97 650.45,309.79 693.18,298.56 735.91,314.05 778.64,309.00 821.36,332.15 864.09,259.55 906.82,260.55 949.55,257.38 992.27,259.76 1035.00,276.86" fill="none" stroke="#0072b2" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="gpt-6-astra" points="95.00,296.76 394.09,288.40 522.27,345.81 650.45,306.82 864.09,260.06 992.27,270.99" fill="none" stroke="#009e73" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="gpt-6-luna" points="95.00,293.97 394.09,300.76 522.27,339.90 650.45,334.78 693.18,345.40 735.91,349.92 778.64,336.92 821.36,358.60 864.09,293.92 906.82,306.25 949.55,334.99 992.27,316.87 1035.00,332.32" fill="none" stroke="#cc79a7" stroke-width="2" stroke-opacity="0.8"/>
-<polyline data-model="claude-opus-5.5" points="95.00,325.61 394.09,313.83 522.27,374.20 650.45,372.34 864.09,315.28 992.27,331.35" fill="none" stroke="#9467bd" stroke-width="2" stroke-opacity="0.8"/>
-<g data-arm="copilot-claude-opus-5.5-default-1.0.102" data-revision="102" data-passes="48" data-trials="56" data-metric="agent_p90_seconds" data-value="341.093" data-costed-trials="56" transform="translate(394.09 313.83)">
+<polyline data-model="hydrafusion" points="95.00,276.19 134.17,265.01 173.33,250.74 212.50,318.18 290.83,276.19 330.00,326.80 369.17,299.86 408.33,311.91 447.50,355.01 486.67,353.99 525.83,222.69 565.00,261.90 604.17,247.73 643.33,228.76 682.50,264.68 721.67,281.98 760.83,281.15 800.00,240.33 839.17,187.65 878.33,162.45 917.50,212.55 956.67,268.30 995.83,112.36 1035.00,187.27" fill="none" stroke="#d55e00" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="gpt-6.1-sol" points="95.00,280.51 369.17,273.62 486.67,336.11 604.17,332.49 643.33,322.75 682.50,336.17 721.67,331.80 760.83,351.86 800.00,288.95 839.17,289.81 878.33,287.06 917.50,289.12 956.67,303.95 995.83,283.00 1035.00,278.70" fill="none" stroke="#0072b2" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="gpt-6-astra" points="95.00,321.19 369.17,313.95 486.67,363.71 604.17,329.91 800.00,289.39 917.50,298.86" fill="none" stroke="#009e73" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="gpt-6-luna" points="95.00,318.77 369.17,324.66 486.67,358.58 604.17,354.15 643.33,363.35 682.50,367.26 721.67,356.00 760.83,374.78 800.00,318.73 839.17,329.42 878.33,354.32 917.50,338.62 956.67,352.01 995.83,344.50 1035.00,348.90" fill="none" stroke="#cc79a7" stroke-width="2" stroke-opacity="0.8"/>
+<polyline data-model="claude-opus-5.5" points="95.00,346.20 369.17,335.98 486.67,388.30 604.17,386.69 800.00,337.24 917.50,351.17" fill="none" stroke="#9467bd" stroke-width="2" stroke-opacity="0.8"/>
+<g data-arm="copilot-claude-opus-5.5-default-1.0.102" data-revision="102" data-passes="48" data-trials="56" data-metric="agent_p90_seconds" data-value="341.093" data-costed-trials="56" transform="translate(369.17 335.98)">
 <title>Claude Opus 5.5 | CLI 1.0.102 | p90 agent time (m:ss): 5:41 | 48/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
 </g>
-<g data-arm="copilot-claude-opus-5.5-default-1.0.105" data-revision="105" data-passes="52" data-trials="56" data-metric="agent_p90_seconds" data-value="217.175" data-costed-trials="56" transform="translate(522.27 374.20)">
+<g data-arm="copilot-claude-opus-5.5-default-1.0.105" data-revision="105" data-passes="52" data-trials="56" data-metric="agent_p90_seconds" data-value="217.175" data-costed-trials="56" transform="translate(486.67 388.30)">
 <title>Claude Opus 5.5 | CLI 1.0.105 | p90 agent time (m:ss): 3:37 | 52/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
 </g>
-<g data-arm="copilot-claude-opus-5.5-default-1.0.108" data-revision="108" data-passes="48" data-trials="56" data-metric="agent_p90_seconds" data-value="220.993" data-costed-trials="56" transform="translate(650.45 372.34)">
+<g data-arm="copilot-claude-opus-5.5-default-1.0.108" data-revision="108" data-passes="48" data-trials="56" data-metric="agent_p90_seconds" data-value="220.993" data-costed-trials="56" transform="translate(604.17 386.69)">
 <title>Claude Opus 5.5 | CLI 1.0.108 | p90 agent time (m:ss): 3:41 | 48/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
 </g>
-<g data-arm="copilot-claude-opus-5.5-default-1.0.113" data-revision="113" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="338.111" data-costed-trials="56" transform="translate(864.09 315.28)">
+<g data-arm="copilot-claude-opus-5.5-default-1.0.113" data-revision="113" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="338.111" data-costed-trials="56" transform="translate(800.00 337.24)">
 <title>Claude Opus 5.5 | CLI 1.0.113 | p90 agent time (m:ss): 5:38 | 51/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
 </g>
-<g data-arm="copilot-claude-opus-5.5-default-1.0.116" data-revision="116" data-passes="50" data-trials="56" data-metric="agent_p90_seconds" data-value="305.1135" data-costed-trials="56" transform="translate(992.27 331.35)">
+<g data-arm="copilot-claude-opus-5.5-default-1.0.116" data-revision="116" data-passes="50" data-trials="56" data-metric="agent_p90_seconds" data-value="305.1135" data-costed-trials="56" transform="translate(917.50 351.17)">
 <title>Claude Opus 5.5 | CLI 1.0.116 | p90 agent time (m:ss): 5:05 | 50/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
 </g>
-<g data-arm="copilot-claude-opus-5.5-default-1.0.95" data-revision="95" data-passes="49" data-trials="56" data-metric="agent_p90_seconds" data-value="316.898" data-costed-trials="56" transform="translate(95.00 325.61)">
+<g data-arm="copilot-claude-opus-5.5-default-1.0.95" data-revision="95" data-passes="49" data-trials="56" data-metric="agent_p90_seconds" data-value="316.898" data-costed-trials="56" transform="translate(95.00 346.20)">
 <title>Claude Opus 5.5 | CLI 1.0.95 | p90 agent time (m:ss): 5:17 | 49/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#9467bd" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-astra-default-1.0.102" data-revision="102" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="393.2785" data-costed-trials="56" transform="translate(394.09 288.40)">
+<g data-arm="copilot-gpt-6-astra-default-1.0.102" data-revision="102" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="393.2785" data-costed-trials="56" transform="translate(369.17 313.95)">
 <title>GPT-6 Astra | CLI 1.0.102 | p90 agent time (m:ss): 6:33 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-astra-default-1.0.105" data-revision="105" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="275.4335" data-costed-trials="56" transform="translate(522.27 345.81)">
+<g data-arm="copilot-gpt-6-astra-default-1.0.105" data-revision="105" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="275.4335" data-costed-trials="56" transform="translate(486.67 363.71)">
 <title>GPT-6 Astra | CLI 1.0.105 | p90 agent time (m:ss): 4:35 | 54/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-astra-default-1.0.108" data-revision="108" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="355.470" data-costed-trials="56" transform="translate(650.45 306.82)">
+<g data-arm="copilot-gpt-6-astra-default-1.0.108" data-revision="108" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="355.470" data-costed-trials="56" transform="translate(604.17 329.91)">
 <title>GPT-6 Astra | CLI 1.0.108 | p90 agent time (m:ss): 5:55 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-astra-default-1.0.113" data-revision="113" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="451.453" data-costed-trials="56" transform="translate(864.09 260.06)">
+<g data-arm="copilot-gpt-6-astra-default-1.0.113" data-revision="113" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="451.453" data-costed-trials="56" transform="translate(800.00 289.39)">
 <title>GPT-6 Astra | CLI 1.0.113 | p90 agent time (m:ss): 7:31 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-astra-default-1.0.116" data-revision="116" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="429.026" data-costed-trials="56" transform="translate(992.27 270.99)">
+<g data-arm="copilot-gpt-6-astra-default-1.0.116" data-revision="116" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="429.026" data-costed-trials="56" transform="translate(917.50 298.86)">
 <title>GPT-6 Astra | CLI 1.0.116 | p90 agent time (m:ss): 7:09 | 55/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-astra-default-1.0.95" data-revision="95" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="376.1265" data-costed-trials="56" transform="translate(95.00 296.76)">
+<g data-arm="copilot-gpt-6-astra-default-1.0.95" data-revision="95" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="376.1265" data-costed-trials="56" transform="translate(95.00 321.19)">
 <title>GPT-6 Astra | CLI 1.0.95 | p90 agent time (m:ss): 6:16 | 54/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-8 8,0 0,8 -8,0" fill="none" stroke="#009e73" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.102" data-revision="102" data-passes="50" data-trials="56" data-metric="agent_p90_seconds" data-value="367.9185" data-costed-trials="56" transform="translate(394.09 300.76)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.102" data-revision="102" data-passes="50" data-trials="56" data-metric="agent_p90_seconds" data-value="367.9185" data-costed-trials="56" transform="translate(369.17 324.66)">
 <title>GPT-6 Luna | CLI 1.0.102 | p90 agent time (m:ss): 6:08 | 50/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.105" data-revision="105" data-passes="48" data-trials="56" data-metric="agent_p90_seconds" data-value="287.566" data-costed-trials="56" transform="translate(522.27 339.90)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.105" data-revision="105" data-passes="48" data-trials="56" data-metric="agent_p90_seconds" data-value="287.566" data-costed-trials="56" transform="translate(486.67 358.58)">
 <title>GPT-6 Luna | CLI 1.0.105 | p90 agent time (m:ss): 4:48 | 48/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.108" data-revision="108" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="298.077" data-costed-trials="56" transform="translate(650.45 334.78)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.108" data-revision="108" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="298.077" data-costed-trials="56" transform="translate(604.17 354.15)">
 <title>GPT-6 Luna | CLI 1.0.108 | p90 agent time (m:ss): 4:58 | 54/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.109" data-revision="109" data-passes="50" data-trials="56" data-metric="agent_p90_seconds" data-value="276.285" data-costed-trials="56" transform="translate(693.18 345.40)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.109" data-revision="109" data-passes="50" data-trials="56" data-metric="agent_p90_seconds" data-value="276.285" data-costed-trials="56" transform="translate(643.33 363.35)">
 <title>GPT-6 Luna | CLI 1.0.109 | p90 agent time (m:ss): 4:36 | 50/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.110" data-revision="110" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="267.0055" data-costed-trials="56" transform="translate(735.91 349.92)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.110" data-revision="110" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="267.0055" data-costed-trials="56" transform="translate(682.50 367.26)">
 <title>GPT-6 Luna | CLI 1.0.110 | p90 agent time (m:ss): 4:27 | 51/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.111" data-revision="111" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="293.696" data-costed-trials="56" transform="translate(778.64 336.92)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.111" data-revision="111" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="293.696" data-costed-trials="56" transform="translate(721.67 356.00)">
 <title>GPT-6 Luna | CLI 1.0.111 | p90 agent time (m:ss): 4:54 | 51/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.112" data-revision="112" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="249.199" data-costed-trials="56" transform="translate(821.36 358.60)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.112" data-revision="112" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="249.199" data-costed-trials="56" transform="translate(760.83 374.78)">
 <title>GPT-6 Luna | CLI 1.0.112 | p90 agent time (m:ss): 4:09 | 51/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.113" data-revision="113" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="381.957" data-costed-trials="56" transform="translate(864.09 293.92)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.113" data-revision="113" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="381.957" data-costed-trials="56" transform="translate(800.00 318.73)">
 <title>GPT-6 Luna | CLI 1.0.113 | p90 agent time (m:ss): 6:22 | 53/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.114" data-revision="114" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="356.645" data-costed-trials="56" transform="translate(906.82 306.25)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.114" data-revision="114" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="356.645" data-costed-trials="56" transform="translate(839.17 329.42)">
 <title>GPT-6 Luna | CLI 1.0.114 | p90 agent time (m:ss): 5:57 | 51/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.115" data-revision="115" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="297.661" data-costed-trials="56" transform="translate(949.55 334.99)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.115" data-revision="115" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="297.661" data-costed-trials="56" transform="translate(878.33 354.32)">
 <title>GPT-6 Luna | CLI 1.0.115 | p90 agent time (m:ss): 4:58 | 51/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.116" data-revision="116" data-passes="48" data-trials="56" data-metric="agent_p90_seconds" data-value="334.847" data-costed-trials="56" transform="translate(992.27 316.87)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.116" data-revision="116" data-passes="48" data-trials="56" data-metric="agent_p90_seconds" data-value="334.847" data-costed-trials="56" transform="translate(917.50 338.62)">
 <title>GPT-6 Luna | CLI 1.0.116 | p90 agent time (m:ss): 5:35 | 48/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.117" data-revision="117" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="303.1285" data-costed-trials="56" transform="translate(1035.00 332.32)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.117" data-revision="117" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="303.1285" data-costed-trials="56" transform="translate(956.67 352.01)">
 <title>GPT-6 Luna | CLI 1.0.117 | p90 agent time (m:ss): 5:03 | 53/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6-luna-default-1.0.95" data-revision="95" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="381.850" data-costed-trials="56" transform="translate(95.00 293.97)">
+<g data-arm="copilot-gpt-6-luna-default-1.0.118" data-revision="118" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="320.924" data-costed-trials="56" transform="translate(995.83 344.50)">
+<title>GPT-6 Luna | CLI 1.0.118 | p90 agent time (m:ss): 5:21 | 51/56 passing trials | Cost coverage: 56/56</title>
+<rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
+</g>
+<g data-arm="copilot-gpt-6-luna-default-1.0.119" data-revision="119" data-passes="52" data-trials="56" data-metric="agent_p90_seconds" data-value="310.510" data-costed-trials="56" transform="translate(1035.00 348.90)">
+<title>GPT-6 Luna | CLI 1.0.119 | p90 agent time (m:ss): 5:11 | 52/56 passing trials | Cost coverage: 56/56</title>
+<rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
+</g>
+<g data-arm="copilot-gpt-6-luna-default-1.0.95" data-revision="95" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="381.850" data-costed-trials="56" transform="translate(95.00 318.77)">
 <title>GPT-6 Luna | CLI 1.0.95 | p90 agent time (m:ss): 6:22 | 54/56 passing trials | Cost coverage: 56/56</title>
 <rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#cc79a7" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.102" data-revision="102" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="488.7915" data-costed-trials="56" transform="translate(394.09 241.87)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.102" data-revision="102" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="488.7915" data-costed-trials="56" transform="translate(369.17 273.62)">
 <title>GPT-6.1 Sol | CLI 1.0.102 | p90 agent time (m:ss): 8:09 | 55/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.105" data-revision="105" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="340.797" data-costed-trials="56" transform="translate(522.27 313.97)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.105" data-revision="105" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="340.797" data-costed-trials="56" transform="translate(486.67 336.11)">
 <title>GPT-6.1 Sol | CLI 1.0.105 | p90 agent time (m:ss): 5:41 | 55/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.108" data-revision="108" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="349.371" data-costed-trials="56" transform="translate(650.45 309.79)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.108" data-revision="108" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="349.371" data-costed-trials="56" transform="translate(604.17 332.49)">
 <title>GPT-6.1 Sol | CLI 1.0.108 | p90 agent time (m:ss): 5:49 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.109" data-revision="109" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="372.430" data-costed-trials="56" transform="translate(693.18 298.56)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.109" data-revision="109" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="372.430" data-costed-trials="56" transform="translate(643.33 322.75)">
 <title>GPT-6.1 Sol | CLI 1.0.109 | p90 agent time (m:ss): 6:12 | 55/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.110" data-revision="110" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="340.6385" data-costed-trials="56" transform="translate(735.91 314.05)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.110" data-revision="110" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="340.6385" data-costed-trials="56" transform="translate(682.50 336.17)">
 <title>GPT-6.1 Sol | CLI 1.0.110 | p90 agent time (m:ss): 5:41 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.111" data-revision="111" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="351.007" data-costed-trials="56" transform="translate(778.64 309.00)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.111" data-revision="111" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="351.007" data-costed-trials="56" transform="translate(721.67 331.80)">
 <title>GPT-6.1 Sol | CLI 1.0.111 | p90 agent time (m:ss): 5:51 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.112" data-revision="112" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="303.4875" data-costed-trials="56" transform="translate(821.36 332.15)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.112" data-revision="112" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="303.4875" data-costed-trials="56" transform="translate(760.83 351.86)">
 <title>GPT-6.1 Sol | CLI 1.0.112 | p90 agent time (m:ss): 5:03 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.113" data-revision="113" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="452.4985" data-costed-trials="56" transform="translate(864.09 259.55)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.113" data-revision="113" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="452.4985" data-costed-trials="56" transform="translate(800.00 288.95)">
 <title>GPT-6.1 Sol | CLI 1.0.113 | p90 agent time (m:ss): 7:32 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.114" data-revision="114" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="450.449" data-costed-trials="56" transform="translate(906.82 260.55)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.114" data-revision="114" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="450.449" data-costed-trials="56" transform="translate(839.17 289.81)">
 <title>GPT-6.1 Sol | CLI 1.0.114 | p90 agent time (m:ss): 7:30 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.115" data-revision="115" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="456.9535" data-costed-trials="56" transform="translate(949.55 257.38)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.115" data-revision="115" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="456.9535" data-costed-trials="56" transform="translate(878.33 287.06)">
 <title>GPT-6.1 Sol | CLI 1.0.115 | p90 agent time (m:ss): 7:37 | 55/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.116" data-revision="116" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="452.0745" data-costed-trials="56" transform="translate(992.27 259.76)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.116" data-revision="116" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="452.0745" data-costed-trials="56" transform="translate(917.50 289.12)">
 <title>GPT-6.1 Sol | CLI 1.0.116 | p90 agent time (m:ss): 7:32 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.117" data-revision="117" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="416.969" data-costed-trials="56" transform="translate(1035.00 276.86)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.117" data-revision="117" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="416.969" data-costed-trials="56" transform="translate(956.67 303.95)">
 <title>GPT-6.1 Sol | CLI 1.0.117 | p90 agent time (m:ss): 6:57 | 56/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-gpt-6.1-sol-default-1.0.95" data-revision="95" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="472.484" data-costed-trials="56" transform="translate(95.00 249.82)">
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.118" data-revision="118" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="466.5875" data-costed-trials="56" transform="translate(995.83 283.00)">
+<title>GPT-6.1 Sol | CLI 1.0.118 | p90 agent time (m:ss): 7:47 | 55/56 passing trials | Cost coverage: 56/56</title>
+<polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
+</g>
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.119" data-revision="119" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="476.7685" data-costed-trials="56" transform="translate(1035.00 278.70)">
+<title>GPT-6.1 Sol | CLI 1.0.119 | p90 agent time (m:ss): 7:57 | 55/56 passing trials | Cost coverage: 56/56</title>
+<polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
+</g>
+<g data-arm="copilot-gpt-6.1-sol-default-1.0.95" data-revision="95" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="472.484" data-costed-trials="56" transform="translate(95.00 280.51)">
 <title>GPT-6.1 Sol | CLI 1.0.95 | p90 agent time (m:ss): 7:52 | 54/56 passing trials | Cost coverage: 56/56</title>
 <polygon points="0,-6 6,6 -6,6" fill="none" stroke="#0072b2" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.100" data-revision="100" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="482.709" data-costed-trials="56" transform="translate(308.64 244.83)">
+<g data-arm="copilot-hydrafusion-default-1.0.100" data-revision="100" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="482.709" data-costed-trials="56" transform="translate(290.83 276.19)">
 <title>HydraFusion | CLI 1.0.100 | p90 agent time (m:ss): 8:03 | 53/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.101" data-revision="101" data-passes="52" data-trials="56" data-metric="agent_p90_seconds" data-value="362.849" data-costed-trials="56" transform="translate(351.36 303.23)">
+<g data-arm="copilot-hydrafusion-default-1.0.101" data-revision="101" data-passes="52" data-trials="56" data-metric="agent_p90_seconds" data-value="362.849" data-costed-trials="56" transform="translate(330.00 326.80)">
 <title>HydraFusion | CLI 1.0.101 | p90 agent time (m:ss): 6:03 | 52/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.102" data-revision="102" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="426.643" data-costed-trials="56" transform="translate(394.09 272.15)">
+<g data-arm="copilot-hydrafusion-default-1.0.102" data-revision="102" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="426.643" data-costed-trials="56" transform="translate(369.17 299.86)">
 <title>HydraFusion | CLI 1.0.102 | p90 agent time (m:ss): 7:07 | 51/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.103" data-revision="103" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="398.106" data-costed-trials="56" transform="translate(436.82 286.05)">
+<g data-arm="copilot-hydrafusion-default-1.0.103" data-revision="103" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="398.106" data-costed-trials="56" transform="translate(408.33 311.91)">
 <title>HydraFusion | CLI 1.0.103 | p90 agent time (m:ss): 6:38 | 51/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.104" data-revision="104" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="296.019" data-costed-trials="56" transform="translate(479.55 335.79)">
+<g data-arm="copilot-hydrafusion-default-1.0.104" data-revision="104" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="296.019" data-costed-trials="56" transform="translate(447.50 355.01)">
 <title>HydraFusion | CLI 1.0.104 | p90 agent time (m:ss): 4:56 | 51/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.105" data-revision="105" data-passes="52" data-trials="56" data-metric="agent_p90_seconds" data-value="298.442" data-costed-trials="56" transform="translate(522.27 334.61)">
+<g data-arm="copilot-hydrafusion-default-1.0.105" data-revision="105" data-passes="52" data-trials="56" data-metric="agent_p90_seconds" data-value="298.442" data-costed-trials="56" transform="translate(486.67 353.99)">
 <title>HydraFusion | CLI 1.0.105 | p90 agent time (m:ss): 4:58 | 52/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.106" data-revision="106" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="609.416" data-costed-trials="56" transform="translate(565.00 183.11)">
+<g data-arm="copilot-hydrafusion-default-1.0.106" data-revision="106" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="609.416" data-costed-trials="56" transform="translate(525.83 222.69)">
 <title>HydraFusion | CLI 1.0.106 | p90 agent time (m:ss): 10:09 | 51/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.107" data-revision="107" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="516.5635" data-costed-trials="56" transform="translate(607.73 228.34)">
+<g data-arm="copilot-hydrafusion-default-1.0.107" data-revision="107" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="516.5635" data-costed-trials="56" transform="translate(565.00 261.90)">
 <title>HydraFusion | CLI 1.0.107 | p90 agent time (m:ss): 8:37 | 54/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.108" data-revision="108" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="550.1155" data-costed-trials="56" transform="translate(650.45 212.00)">
+<g data-arm="copilot-hydrafusion-default-1.0.108" data-revision="108" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="550.1155" data-costed-trials="56" transform="translate(604.17 247.73)">
 <title>HydraFusion | CLI 1.0.108 | p90 agent time (m:ss): 9:10 | 55/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.109" data-revision="109" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="595.05" data-costed-trials="56" transform="translate(693.18 190.10)">
+<g data-arm="copilot-hydrafusion-default-1.0.109" data-revision="109" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="595.05" data-costed-trials="56" transform="translate(643.33 228.76)">
 <title>HydraFusion | CLI 1.0.109 | p90 agent time (m:ss): 9:55 | 55/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.110" data-revision="110" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="509.98" data-costed-trials="56" transform="translate(735.91 231.55)">
+<g data-arm="copilot-hydrafusion-default-1.0.110" data-revision="110" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="509.98" data-costed-trials="56" transform="translate(682.50 264.68)">
 <title>HydraFusion | CLI 1.0.110 | p90 agent time (m:ss): 8:30 | 53/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.111" data-revision="111" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="468.991" data-costed-trials="56" transform="translate(778.64 251.52)">
+<g data-arm="copilot-hydrafusion-default-1.0.111" data-revision="111" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="468.991" data-costed-trials="56" transform="translate(721.67 281.98)">
 <title>HydraFusion | CLI 1.0.111 | p90 agent time (m:ss): 7:49 | 56/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.112" data-revision="112" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="470.954" data-costed-trials="56" transform="translate(821.36 250.56)">
+<g data-arm="copilot-hydrafusion-default-1.0.112" data-revision="112" data-passes="56" data-trials="56" data-metric="agent_p90_seconds" data-value="470.954" data-costed-trials="56" transform="translate(760.83 281.15)">
 <title>HydraFusion | CLI 1.0.112 | p90 agent time (m:ss): 7:51 | 56/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.113" data-revision="113" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="567.643" data-costed-trials="56" transform="translate(864.09 203.46)">
+<g data-arm="copilot-hydrafusion-default-1.0.113" data-revision="113" data-passes="55" data-trials="56" data-metric="agent_p90_seconds" data-value="567.643" data-costed-trials="56" transform="translate(800.00 240.33)">
 <title>HydraFusion | CLI 1.0.113 | p90 agent time (m:ss): 9:28 | 55/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.114" data-revision="114" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="692.4065" data-costed-trials="56" transform="translate(906.82 142.67)">
+<g data-arm="copilot-hydrafusion-default-1.0.114" data-revision="114" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="692.4065" data-costed-trials="56" transform="translate(839.17 187.65)">
 <title>HydraFusion | CLI 1.0.114 | p90 agent time (m:ss): 11:32 | 51/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.115" data-revision="115" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="752.098" data-costed-trials="56" transform="translate(949.55 113.59)">
+<g data-arm="copilot-hydrafusion-default-1.0.115" data-revision="115" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="752.098" data-costed-trials="56" transform="translate(878.33 162.45)">
 <title>HydraFusion | CLI 1.0.115 | p90 agent time (m:ss): 12:32 | 53/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.116" data-revision="116" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="633.433" data-costed-trials="56" transform="translate(992.27 171.40)">
+<g data-arm="copilot-hydrafusion-default-1.0.116" data-revision="116" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="633.433" data-costed-trials="56" transform="translate(917.50 212.55)">
 <title>HydraFusion | CLI 1.0.116 | p90 agent time (m:ss): 10:33 | 53/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.117" data-revision="117" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="501.3835" data-costed-trials="56" transform="translate(1035.00 235.74)">
+<g data-arm="copilot-hydrafusion-default-1.0.117" data-revision="117" data-passes="53" data-trials="56" data-metric="agent_p90_seconds" data-value="501.3835" data-costed-trials="56" transform="translate(956.67 268.30)">
 <title>HydraFusion | CLI 1.0.117 | p90 agent time (m:ss): 8:21 | 53/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.95" data-revision="95" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="482.7065" data-costed-trials="56" transform="translate(95.00 244.84)">
+<g data-arm="copilot-hydrafusion-default-1.0.118" data-revision="118" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="870.721" data-costed-trials="56" transform="translate(995.83 112.36)">
+<title>HydraFusion | CLI 1.0.118 | p90 agent time (m:ss): 14:31 | 54/56 passing trials | Cost coverage: 56/56</title>
+<circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
+</g>
+<g data-arm="copilot-hydrafusion-default-1.0.119" data-revision="119" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="693.2965" data-costed-trials="56" transform="translate(1035.00 187.27)">
+<title>HydraFusion | CLI 1.0.119 | p90 agent time (m:ss): 11:33 | 51/56 passing trials | Cost coverage: 56/56</title>
+<circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
+</g>
+<g data-arm="copilot-hydrafusion-default-1.0.95" data-revision="95" data-passes="51" data-trials="56" data-metric="agent_p90_seconds" data-value="482.7065" data-costed-trials="56" transform="translate(95.00 276.19)">
 <title>HydraFusion | CLI 1.0.95 | p90 agent time (m:ss): 8:03 | 51/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.96" data-revision="96" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="509.190" data-costed-trials="56" transform="translate(137.73 231.93)">
+<g data-arm="copilot-hydrafusion-default-1.0.96" data-revision="96" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="509.190" data-costed-trials="56" transform="translate(134.17 265.01)">
 <title>HydraFusion | CLI 1.0.96 | p90 agent time (m:ss): 8:29 | 54/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.97" data-revision="97" data-passes="52" data-trials="56" data-metric="agent_p90_seconds" data-value="542.996" data-costed-trials="56" transform="translate(180.45 215.46)">
+<g data-arm="copilot-hydrafusion-default-1.0.97" data-revision="97" data-passes="52" data-trials="56" data-metric="agent_p90_seconds" data-value="542.996" data-costed-trials="56" transform="translate(173.33 250.74)">
 <title>HydraFusion | CLI 1.0.97 | p90 agent time (m:ss): 9:03 | 52/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
-<g data-arm="copilot-hydrafusion-default-1.0.98" data-revision="98" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="383.2465" data-costed-trials="56" transform="translate(223.18 293.29)">
+<g data-arm="copilot-hydrafusion-default-1.0.98" data-revision="98" data-passes="54" data-trials="56" data-metric="agent_p90_seconds" data-value="383.2465" data-costed-trials="56" transform="translate(212.50 318.18)">
 <title>HydraFusion | CLI 1.0.98 | p90 agent time (m:ss): 6:23 | 54/56 passing trials | Cost coverage: 56/56</title>
 <circle r="6" fill="none" stroke="#d55e00" stroke-width="2"/>
 </g>
