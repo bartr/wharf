@@ -27,7 +27,7 @@ The qualification record preserves run configuration, timing, retries,
 recovery, cost, score coverage, and completed-trial accounting.
 
 See [release-qualification.md](release-qualification.md) for the acceptance
-matrix and [../RESULTS.md](RESULTS.md) for benchmark results.
+matrix and [DeepSWE results](../deep-swe/README.md) for benchmark results.
 
 ## Scope boundary
 

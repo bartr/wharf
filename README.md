@@ -369,5 +369,5 @@ wharf run -n 16 -k 4 -p 12 --model gpt-6-luna
 ## References
 
 - [Harbor test process](docs/Harbor.md),
-- [DeepSWE results](docs/RESULTS.md), [analytics contract](docs/ANALYTICS.md), and
+- [DeepSWE results](deep-swe/README.md), [analytics contract](docs/ANALYTICS.md), and
 - [WharfSWE summary](wharf-swe/README.md). The datasets remain separate.

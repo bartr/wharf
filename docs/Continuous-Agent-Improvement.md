@@ -1052,7 +1052,7 @@ comparisons, and the
 
 Independent Muse and Claude Code runs closely reproduced Meta's published
 aggregate results, providing a cross-check that strengthened confidence in
-our evaluation pipeline. As the [results notes](RESULTS.md#cross-evaluation-corroboration)
+our evaluation pipeline. As the [results notes](../deep-swe/README.md#cross-evaluation-corroboration)
 explain, this is aggregate corroboration, not paired replication.
 
 The original success criterion, actionable HVE feedback, is being met.
