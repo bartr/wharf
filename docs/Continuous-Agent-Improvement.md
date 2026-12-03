@@ -1173,6 +1173,8 @@ from a presentation into a repeatable engineering practice.
 
 ## Close the loop
 
+- Complete the Dec DeepSWE evaluations to k=4 and verify the results
+  - Add Claude Code Opus 5.5 DeepSWE evaluation to the suite
 - Create a 244 core Azure VM and run wharf -n 452 - this will test running a complete
   DeepSWE test at k=4 in one pass. The current max concurrency is 160 on a 64 core VM.
 - Rerun the HVE tests on the first HVE release in 2027 to evaluate the updated
