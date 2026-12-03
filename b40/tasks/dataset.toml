@@ -1,0 +1,212 @@
+# Ordered by descending model/harness-balanced historical agent-command duration.
+# Per-task durations are means in seconds, excluding preparation and verification.
+# Manifest order does not control Wharf runtime scheduling.
+# Task names and digests are retained from the DeepSWE source dataset.
+# Selection preserves historical language/difficulty strata while favoring speed.
+
+[dataset]
+name = "wharf/b40"
+version = "1.0.0"
+description = "40-task speed-balanced DeepSWE subset with language and difficulty coverage"
+authors = []
+keywords = ["canary", "deep-swe", "b40"]
+
+# 1846.370 seconds
+[[tasks]]
+name = "datacurve/eicrud-keyset-pagination-cursor"
+digest = "sha256:76d3f3bfef3cd58b50081ce2bbd4763b8029273b87c4acfa47740b422f5efe01"
+
+# 1716.195 seconds
+[[tasks]]
+name = "datacurve/meriyah-explicit-resource-declarations"
+digest = "sha256:2efb88c11b4c001f0723b40a9d7eab89d49cb843ec947b5180177c093a19a1b6"
+
+# 1670.432 seconds
+[[tasks]]
+name = "datacurve/testem-bail-on-test-failure"
+digest = "sha256:f233f37508d718f6fd59f1af0fdfe3da3b231959f50897009011aeb7c45d6053"
+
+# 1625.863 seconds
+[[tasks]]
+name = "datacurve/katex-multicolumn-array-spans"
+digest = "sha256:d2445e6a4a29f4cf6eaa3a8eb66c2b96cd1e75423c02ce9ea320869c60a614db"
+
+# 1527.723 seconds
+[[tasks]]
+name = "datacurve/pest-character-class-coalescing"
+digest = "sha256:1f3d8d6ebd3575dddd71d330697b40bf9c138c7dd92864afb906760262e97265"
+
+# 1493.559 seconds
+[[tasks]]
+name = "datacurve/dateutil-rfc5545-timezone-interop"
+digest = "sha256:581215a9ede61fb23953c199d971779cc31c6e65a84347afc39f7a9db95496b8"
+
+# 1482.793 seconds
+[[tasks]]
+name = "datacurve/bandit-incremental-cache-control"
+digest = "sha256:2ae02af3c9f165387945800840227344fe8ea64f2d1a37e628bdbe5a4102313d"
+
+# 1480.958 seconds
+[[tasks]]
+name = "datacurve/adaptix-name-mapping-aliases"
+digest = "sha256:671f5c83ca31f210c10e7e9ab870884be0076ec950c369835094415bf728a3a9"
+
+# 1473.938 seconds
+[[tasks]]
+name = "datacurve/httpx-deterministic-cookie-store"
+digest = "sha256:19570c63f113d36aa3d86584bd90c0e1886500be79ba5bc632cca0a60b78541f"
+
+# 1471.267 seconds
+[[tasks]]
+name = "datacurve/httpx-streaming-json-iteration"
+digest = "sha256:bd79234913ba0aba1577770c619f475c7be0515e1ca3d424302532775c4b797e"
+
+# 1394.136 seconds
+[[tasks]]
+name = "datacurve/anko-default-function-arguments"
+digest = "sha256:70c746d80a29dca85a7f85938c6ae3d4db7d407e09949d886940d0b7bdaee05c"
+
+# 1383.649 seconds
+[[tasks]]
+name = "datacurve/kysely-window-grouping-helpers"
+digest = "sha256:50d8151fba53742731b383ac9bef13a3f6c0b2f33d847c82106fb560e89dda3a"
+
+# 1379.284 seconds
+[[tasks]]
+name = "datacurve/mobly-grouped-test-barriers"
+digest = "sha256:b73209dcf05feb2d38ffc3b67fa23b0efb533d7b1481ed0e6290c6ad5342cba4"
+
+# 1369.926 seconds
+[[tasks]]
+name = "datacurve/fastapi-deprecation-response-headers"
+digest = "sha256:fdf118238ed06b4c66710f5c0879e93e9b3034f69fae978019e3ba41031153d9"
+
+# 1359.562 seconds
+[[tasks]]
+name = "datacurve/drizzle-orm-window-function-builders"
+digest = "sha256:ceb8f5c591a288779a3b09979904ece49339cff988a80cc54b2ed629888134d8"
+
+# 1355.867 seconds
+[[tasks]]
+name = "datacurve/bandit-interprocedural-taint-checks"
+digest = "sha256:ba2f520df388cb21683ef8ec2adcf30dfcb5fda08be7921fd0a8454107db3eac"
+
+# 1331.809 seconds
+[[tasks]]
+name = "datacurve/participle-grammar-conflict-analysis"
+digest = "sha256:a13a29d4acf6d3c568ed109c7db3f4ce2c7b2307353787c8bd49b0d925456759"
+
+# 1326.481 seconds
+[[tasks]]
+name = "datacurve/ipython-session-bundle-replay"
+digest = "sha256:75dcc569f5b2245c0c3f129279cdc16b53fdb8e596be1ee7740eab54cf076461"
+
+# 1301.198 seconds
+[[tasks]]
+name = "datacurve/httpx-multipart-response-parsing"
+digest = "sha256:e105c17659c0764708a9964cadb44fc85659815ba671e1eaf3f0f0ef6785ce42"
+
+# 1300.498 seconds
+[[tasks]]
+name = "datacurve/fd-deterministic-multi-key-sorting"
+digest = "sha256:aba8ae70189b24077b243e9949399ac20f89b196f2c7fbc96cac31e34d140547"
+
+# 1243.993 seconds
+[[tasks]]
+name = "datacurve/koota-entity-snapshot-rollback"
+digest = "sha256:547042a2458284e0d4ebf842e1ff3a7727b843622a74db0bb8e5ef44760d3d5a"
+
+# 1236.653 seconds
+[[tasks]]
+name = "datacurve/ytt-jsonpath-query-api"
+digest = "sha256:1c912e1f3fad01a8d4a8450f42b7c41825d089075df6aff8ce94013a588b3f4a"
+
+# 1206.776 seconds
+[[tasks]]
+name = "datacurve/obsidian-linter-link-format-conversion"
+digest = "sha256:87c7694e095341b4900b3135a006608e3e3624b0b1d5ff520f1324857bc946a4"
+
+# 1192.910 seconds
+[[tasks]]
+name = "datacurve/dasel-html-document-format"
+digest = "sha256:d97ff41f34a1c1f70753d73e47c71646b4b4a2acb0fb3517e15263d270f68fa5"
+
+# 1187.612 seconds
+[[tasks]]
+name = "datacurve/onedump-dump-encryption-pipeline"
+digest = "sha256:136330196c6353b6b04aeb3d34a912a6e45e440382caa159deb968b48f9415f4"
+
+# 1170.605 seconds
+[[tasks]]
+name = "datacurve/wazero-multi-module-snapshots"
+digest = "sha256:0fa8ecd9598cc5a170024cfa0d18a4a37d7be185e0ee8a2cbec523680e9e171e"
+
+# 1165.473 seconds
+[[tasks]]
+name = "datacurve/updo-policy-alerting"
+digest = "sha256:46f6ea21ae6b954329cf0ffcfc3fcfc564e5917c31753bbc33564608cfef1128"
+
+# 1164.322 seconds
+[[tasks]]
+name = "datacurve/aiomonitor-task-snapshots-diff"
+digest = "sha256:20cdb84f2ab2179619ffcb7ee42063f901f93e9d2850d28eee2730d3acc01e67"
+
+# 1157.902 seconds
+[[tasks]]
+name = "datacurve/testem-per-launcher-reports"
+digest = "sha256:1ff2c57eec09b383fe8b17e76c63da5f4e9e59592ce40a0573345743c121838f"
+
+# 1126.763 seconds
+[[tasks]]
+name = "datacurve/obsidian-linter-auto-table-of-contents"
+digest = "sha256:a6f7ddecfc03651f5a6a4723e78983123021b54db4366f7ef0998a4e4346e337"
+
+# 1124.272 seconds
+[[tasks]]
+name = "datacurve/abs-module-cache-flags"
+digest = "sha256:028e2a113e450b4fb40daab690d8b19faa7f022b2e8923eee774a96160a46bf3"
+
+# 1121.023 seconds
+[[tasks]]
+name = "datacurve/sql-formatter-bigquery-pipe-formatting"
+digest = "sha256:967a23859cf2a27fcc4533789f8f97a666ff890c12fa17c49fc067ccddab9c5f"
+
+# 1099.500 seconds
+[[tasks]]
+name = "datacurve/actionlint-action-pinning-lint"
+digest = "sha256:77dbd655e1b29ec7173b5c6f6f97efe33088adb8747820a82fff3b954e5ff084"
+
+# 1096.408 seconds
+[[tasks]]
+name = "datacurve/termenv-preserve-ansi-resets"
+digest = "sha256:6d1e1ce00bccd6877aab6d38fed99bd2fae2ce1c478c1cfd4c39278dae539221"
+
+# 1060.930 seconds
+[[tasks]]
+name = "datacurve/igel-persist-feature-schema"
+digest = "sha256:014c223777d8bd7d3b854fc1a4ee5d64824f76c9ee2680de74f674707f319660"
+
+# 1027.726 seconds
+[[tasks]]
+name = "datacurve/anko-typed-variable-bindings"
+digest = "sha256:a70181ea3ffb2ee1c47595cd88857d2fa261f7ce2f3d94891f9b94e9c8e4f6ff"
+
+# 986.037 seconds
+[[tasks]]
+name = "datacurve/abs-stepped-slices"
+digest = "sha256:839c65265f29749459c4742b8a1f04463d40593f95dc6bf01e630f3c24e194c6"
+
+# 956.801 seconds
+[[tasks]]
+name = "datacurve/true-myth-iterable-collection-combinators"
+digest = "sha256:838a3eb9ebf1d51f559f7f3b6f5a954faeead5a90d72fee7249fdae68316056d"
+
+# 926.144 seconds
+[[tasks]]
+name = "datacurve/ofetch-per-origin-circuit-breaker"
+digest = "sha256:b66f02c7563c515310550c2d7e12152e38942ba08ce719819dde367599cddd57"
+
+# 874.217 seconds
+[[tasks]]
+name = "datacurve/ts-pattern-match-each"
+digest = "sha256:7b3016149ea35e321f59a0c83ee13348bc64b2d7c63ff046863f8ae680520add"
