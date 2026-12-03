@@ -87,24 +87,24 @@ candidates have starting evidence, not a claim that every benefit is measured.
 ### Developed cases
 
 - [**HVE: why the journey started**](#hve-why-this-journey-started) — Test whether more guidance improves engineering, then retain useful discipline in a smaller skills subset.
-- [**Skills pay dividends twice**](#skills-paid-dividends-in-development-and-again-in-reuse) — Structured development records make reasoning and lessons reusable.
-- [**Repositories generate engineering knowledge**](#repository-evidence-becomes-transferable-engineering-knowledge) — Turn retained decisions, failures, and validation into lessons and exercises.
+- [**Product partnership**](#product-partnership-a-key-outcome) — Reproducible findings create a feedback path into product engineering and customer engagement.
+- [**HydraFusion dogfooding and its long tail**](#the-canary-exposes-hydrafusions-long-tail) — Product use and evaluations expose slow trials that averages conceal and inform model selection.
+- [**Auto becomes a learning opportunity**](#auto-turns-a-disappointing-result-into-a-learning-opportunity) — A disappointing configuration result can produce actionable product feedback.
+- [**Updated skills evaluate harness latency and Luna**](#applying-the-updated-skills-to-harness-latency-and-the-luna-hypothesis) — Use the evaluation contract to test a latency concern and frame an SME's next model hypothesis.
 - [**Subscription-aware batching**](#subscription-aware-batch-execution) — Retain benchmark progress and continue after a quota reset.
 - [**A Copilot-capable evaluation harness**](#from-an-evaluation-need-to-a-copilot-capable-harness) — Build the harness around the configuration that needs evaluation.
 - [**Execution versus preparation pressure**](#systems-knowledge-separates-execution-from-preparation-pressure) — Control task execution and resource-intensive preparation independently.
 - [**Task ordering serves the operator**](#evaluation-know-how-makes-task-ordering-serve-the-operator) — Choose longest-first for the completion tail or shortest-first for early feedback.
+- [**An affordable .NET canary**](#enterprise-knowledge-creates-an-affordable-net-canary) — WharfSWE adds enterprise C# coverage as a small complement to DeepSWE.
+- [**Skills pay dividends twice**](#skills-paid-dividends-in-development-and-again-in-reuse) — Structured development records make reasoning and lessons reusable.
+- [**Repositories generate engineering knowledge**](#repository-evidence-becomes-transferable-engineering-knowledge) — Turn retained decisions, failures, and validation into lessons and exercises.
 - [**Compatibility is not capacity**](#wsl-compatibility-is-not-native-linux-capacity) — A working WSL environment need not provide the same practical concurrency as native Linux.
 - [**Cloud storage changes preparation capacity**](#cloud-storage-changes-preparation-capacity) — Match Docker storage and preparation concurrency to capacity and I/O performance.
 - [**tmux keeps evaluations independent of SSH**](#tmux-keeps-long-running-evaluations-independent-of-ssh) — Separate an evaluation's lifetime from the remote editor and network connection.
 - [**Smoke tests reveal cold and warm preparation**](#smoke-tests-reveal-cold-and-warm-preparation) — A small Harbor task checks the full path and makes cache reuse tangible.
 - [**Prebuild warms the real path**](#docker-knowledge-makes-prebuild-warm-the-real-execution-path) — Verify that preparation warms the agent and verifier caches actually used.
 - [**DeepSWE variability changes evaluation design**](#understanding-deepswe-variability-changes-evaluation-design) — Repeated outcomes and subset bias call for full-suite comparisons and a separate canary.
-- [**An affordable .NET canary**](#enterprise-knowledge-creates-an-affordable-net-canary) — WharfSWE adds enterprise C# coverage as a small complement to DeepSWE.
-- [**HydraFusion dogfooding and its long tail**](#the-canary-exposes-hydrafusions-long-tail) — Product use and evaluations expose slow trials that averages conceal and inform model selection.
-- [**Auto becomes a learning opportunity**](#auto-turns-a-disappointing-result-into-a-learning-opportunity) — A disappointing configuration result can produce actionable product feedback.
 - [**Models and harnesses challenge assumptions**](#evaluation-revises-assumptions-about-models-and-harnesses) — Evaluate model, harness, and skills together rather than rely on prestige or recency.
-- [**Updated skills evaluate harness latency and Luna**](#applying-the-updated-skills-to-harness-latency-and-the-luna-hypothesis) — Use the evaluation contract to test a latency concern and frame an SME's next model hypothesis.
-- [**Product partnership**](#product-partnership-a-key-outcome) — Reproducible findings create a feedback path into product engineering and customer engagement.
 
 ### Research candidates
 
