@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "runDirectory": "canary/jobs/copilot-auto-max-1.0.119/all-1",
+  "configuration": {
+    "cli": "copilot",
+    "cliVersion": "1.0.119",
+    "model": "auto",
+    "effort": "max",
+    "k": 2,
+    "n": 32,
+    "p": 16,
+    "maxInfrastructureRetries": 1
+  },
+  "observed": {
+    "logicalTrials": 50,
+    "terminalStatus": "agent-failed",
+    "terminalErrorType": "AgentExecution",
+    "agentInvocations": 100,
+    "wholeTrialRetries": 50,
+    "agentExitCode": 1,
+    "identicalStderrFiles": 100,
+    "emptyStdoutFiles": 100,
+    "stderr": "Error: Model \"auto\" does not support reasoning effort configuration (requested: \"max\")."
+  },
+  "evidence": [
+    "canary/jobs/copilot-auto-max-1.0.119/all-1/run-plan.json",
+    "canary/jobs/copilot-auto-max-1.0.119/all-1/batches.json",
+    "canary/jobs/copilot-auto-max-1.0.119/all-1/abs-module-cache-flags__355b4005__attempt-1/agent/stderr.log",
+    "src/wharf/Copilot/CopilotContracts.cs:107"
+  ],
+  "diagnosis": "Copilot CLI 1.0.119 rejected explicit max reasoning effort for Auto before agent work. The observed run retried every rejected invocation once rather than stopping on the deterministic argument error.",
+  "recommendation": "For Auto, explicitly select --effort default, which makes the adapter omit --reasoning-effort. Investigate fail-fast handling of unsupported model/effort combinations separately; do not silently downgrade an explicitly requested effort.",
+  "limitations": [
+    "No new agent invocation or paid benchmark was launched.",
+    "Auto/default execution has not been validated by this investigation.",
+    "No runtime code, task payloads, or retained run evidence was changed."
+  ]
+}
