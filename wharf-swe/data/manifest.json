@@ -54,6 +54,24 @@
     "with_cost": 56
   },
   {
+    "arm": "claude-claude-opus-5-5-default-2.1.334",
+    "bytes_jsonl": 37947,
+    "cli": "claude",
+    "cli_version": "2.1.334",
+    "effort": "default",
+    "model": "claude-opus-5-5",
+    "passes": 49,
+    "p2p_errors": 5,
+    "score": 0.8625,
+    "scored": 56,
+    "tasks": 14,
+    "cost_per_trial_usd": 0.4792,
+    "average_agent_seconds": 106.2,
+    "total_cost_usd": 26.84,
+    "trials": 56,
+    "with_cost": 56
+  },
+  {
     "arm": "codex-gpt-6-astra-default-0.169.0",
     "bytes_jsonl": 67548,
     "cli": "codex",
