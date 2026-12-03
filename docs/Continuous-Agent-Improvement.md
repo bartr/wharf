@@ -38,6 +38,11 @@ packaged as reusable workflows and refined locally, not the full HVE offering.
    guidance into our HVE-derived skills through the shared evaluation contract,
    so the next engineering effort can reuse what this one taught us.
 
+   The [recent harness-latency and Luna evaluation](#applying-the-updated-skills-to-harness-latency-and-the-luna-hypothesis)
+   is one of the first examples where we intentionally applied those updated skills
+   and their evaluation contract to a new question, rather than recognizing the
+   method retrospectively in work already completed.
+
 This is a **full-circle, 360-degree engineering accomplishment**: evaluation
 shaped the skills, the skills helped produce a working platform, the platform's
 development supplied evidence, and that evidence improved the skills again.
@@ -98,6 +103,7 @@ candidates have starting evidence, not a claim that every benefit is measured.
 - [**HydraFusion dogfooding and its long tail**](#the-canary-exposes-hydrafusions-long-tail) — Product use and evaluations expose slow trials that averages conceal and inform model selection.
 - [**Auto becomes a learning opportunity**](#auto-turns-a-disappointing-result-into-a-learning-opportunity) — A disappointing configuration result can produce actionable product feedback.
 - [**Models and harnesses challenge assumptions**](#evaluation-revises-assumptions-about-models-and-harnesses) — Evaluate model, harness, and skills together rather than rely on prestige or recency.
+- [**Updated skills evaluate harness latency and Luna**](#applying-the-updated-skills-to-harness-latency-and-the-luna-hypothesis) — Use the evaluation contract to test a latency concern and frame an SME's next model hypothesis.
 - [**Product partnership**](#product-partnership-a-key-outcome) — Reproducible findings create a feedback path into product engineering and customer engagement.
 
 ### Research candidates
@@ -908,6 +914,88 @@ actual versions span 2.1.220-2.1.222 despite the filename; historical
 [subagent confounds](../../deep-swe/CONFOUNDS.md) also matter. Older narrative
 Opus figures differ from the current exports; the numbers above use the
 retained rows and costed denominators, not a mixture of reporting snapshots.
+
+### Applying the updated skills to harness latency and the Luna hypothesis
+
+**Intentional use of the updated methodology.** This is one of the first
+examples deliberately framed using the updated skills and their
+[six-part evaluation contract](../.github/skills/evaluation-contract.md),
+adapted from Milena's Ignite slide. The skills structured the analysis and
+next hypothesis; this does not claim that they were injected into benchmark
+agents or independently caused their results.
+
+**Outcome.** For enterprise engineering, seek correct, non-regressing changes
+at an acceptable cost and response time. A high pass rate is not enough if
+the average or long-tail wait is unacceptable.
+
+**Evidence.** A recent WharfSWE C# canary made GPT-6 Luna interesting: with
+Copilot CLI 1.0.119/default it passed
+[52/56](../wharf-swe/data/copilot-gpt-6-luna-default-1.0.119.jsonl), versus
+[47/56](../wharf-swe/data/codex-gpt-6-luna-default-0.173.0.jsonl) with Codex
+0.173.0/default. Copilot also passed slightly more than the native harnesses
+for Sol 6.1, Astra, and Opus 5.5, but took longer on average in those
+comparisons. The domain expert raised the concern that Copilot's average and
+P90 agent times may be materially slower.
+
+The subsequent full DeepSWE comparison used the same 113 task IDs and source
+checksums for each arm. These are the first K=1 waves of K=4 plans, with
+Copilot 1.0.119 and Codex 0.173.0 at default effort; each row retains all
+113 logical trials, including failures:
+
+| Model and retained runs | PASS@1: Copilot / Codex | Mean agent time: Copilot / Codex | P90 agent time: Copilot / Codex | Cost per costed trial: Copilot / Codex |
+|---|---:|---:|---:|---:|
+| GPT-6 Luna: [Copilot](../deep-swe/jobs/copilot-gpt-6-luna-default-1.0.119/all-1) / [Codex](../deep-swe/jobs/codex-gpt-6-luna-default-0.173.0/all-1) | 57/113 (50.44%) / 15/113 (13.27%) | 12:28 / 3:31 | 24:48 / 6:22 | $0.0867 / $0.0202 |
+| GPT-6.1 Sol: [Copilot](../deep-swe/jobs/copilot-gpt-6.1-sol-default-1.0.119/all-1) / [Codex](../deep-swe/jobs/codex-gpt-6.1-sol-default-0.173.0/all-1) | 81/113 (71.68%) / 76/113 (67.26%) | 13:17 / 7:13 | 26:55 / 15:01 | $0.6049 / $0.3920 |
+| GPT-6 Astra: [Copilot](../deep-swe/jobs/copilot-gpt-6-astra-default-1.0.119/all-1) / [Codex](../deep-swe/jobs/codex-gpt-6-astra-default-0.173.0/all-1) | 83/113 (73.45%) / 76/113 (67.26%) | 12:12 / 8:09 | 26:34 / 16:46 | $3.5622 / $2.7890 |
+
+Agent time is actual agent-command duration, summed over whole-trial retries;
+it excludes preparation and verification. P90 uses linear interpolation.
+Copilot was slower on 109, 108, and 97 matched tasks respectively. Copilot
+cost uses retained credits at $0.01 per credit; Codex cost uses retained
+tokens at [OpenAI Standard short-context rates](https://developers.openai.com/api/docs/pricing),
+including cached-input pricing. Cost evidence covers 112/113 Copilot Luna,
+112/113 Codex Sol and Astra, and all trials in the other three arms; missing
+cost is not imputed. The linked jobs are retained run evidence, not portable
+exports.
+
+**Hypotheses.** Harness behavior may contribute to the longer Copilot agent
+times, but the measurements do not identify the cause. The SME also
+hypothesizes that **GPT-6 Luna/max on Copilot** could deliver the strong
+quality previously seen with GPT-5.6 Luna/max while retaining Luna's lower
+cost. If quality remains strong, the SME suggests it could become an
+alternative to Sol as a price-performance leader for this workload.
+
+The earlier evidence is encouraging but not conclusive. GPT-5.6 Luna/max
+passed [335/452 (74.12%)](../deep-swe/data/copilot-gpt-5.6-luna-max-1.0.77.jsonl)
+on Copilot 1.0.77. At the same Copilot 1.0.91/max configuration, however,
+[GPT-5.6 Luna](../deep-swe/data/copilot-gpt-5.6-luna-max-1.0.91.jsonl)
+passed 316/452 (69.91%), while
+[GPT-6 Luna](../deep-swe/data/copilot-gpt-6-luna-max-1.0.91.jsonl)
+passed 276/452 (61.06%). Thus Luna/max is worth re-evaluating on the current
+CLI, not presumed to have already matched the older result.
+
+**Evaluation.** Compare current Luna/default and Luna/max using the same
+Copilot version, host, task checksums, N/P settings, and retained policy;
+extend to K=4 to assess variability. Compare Sol under the same conditions.
+Measure PASS@1, P2P-error trials, cost coverage and cost per costed trial,
+mean and P90 agent time, and failures. To investigate latency, compare the
+same models across harnesses with host and concurrency held constant, then
+inspect observable tool use and completion behavior. Preserve all logical
+trials and do not trade away correctness or regression behavior solely to
+reduce time.
+
+**Decision and learning.** The current evidence supports investigating
+Copilot's latency and testing the Luna/max hypothesis. It does **not** yet
+justify declaring Luna/max the price-performance leader or prescribing a
+latency fix. Defer those decisions until the matched comparison is run and
+reviewed; no additional paid trial is implied by this case.
+
+**Evidence boundary.** The K=1 results are directional. Copilot and Codex
+ran on different hosts and with P=16 versus P=12, so they do not isolate
+harness causality. Their default effort labels do not establish equal
+effective reasoning. The WharfSWE canary covers C# and cannot predict full
+DeepSWE scores by itself. Agent elapsed time is not automatically developer
+waiting time or productivity loss; routing internals remain unverified.
 
 ### What did not work: complexity must earn its place
 
