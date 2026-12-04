@@ -9,6 +9,80 @@ namespace Wharf.Tests;
 public sealed class AgentExecutionTests
 {
     [Fact]
+    public void LocalInvocationKeepsBearerValueOutOfDockerArguments()
+    {
+        using TemporaryDirectory source = new();
+        using TemporaryDirectory workspace = new();
+        AgentExecutionRequest request = Request(source.Path, workspace.Path);
+        request = request with
+        {
+            Invocation = request.Invocation with
+            {
+                CredentialValue = "synthetic-relay-secret",
+                Environment = new Dictionary<string, string>
+                {
+                    ["WHARF_COPILOT_CREDENTIAL_VARIABLE"] = "COPILOT_PROVIDER_BEARER_TOKEN",
+                    ["COPILOT_OFFLINE"] = "true",
+                    ["COPILOT_PROVIDER_BASE_URL"] = "http://127.0.0.1:8080/v1"
+                },
+                LocalProvider = new("local", "http://127.0.0.1:8080/v1", "qwen", 24000, 4096)
+            }
+        };
+        IReadOnlyList<string> arguments = DockerAgentRunner.BuildAgentArguments(request, "agent-test");
+        AssertArgumentsContain(arguments, "-e", "COPILOT_PROVIDER_BEARER_TOKEN");
+        AssertArgumentsContain(arguments, "--env", "COPILOT_OFFLINE=true");
+        AssertArgumentsContain(arguments, "--env", "COPILOT_PROVIDER_BASE_URL=http://127.0.0.1:8080/v1");
+        Assert.DoesNotContain(arguments, argument => argument.Contains("synthetic-relay-secret", StringComparison.Ordinal));
+        Assert.DoesNotContain("GH_TOKEN", arguments);
+        Assert.Contains(arguments, argument => argument.Contains(
+            "unset GH_TOKEN GITHUB_TOKEN COPILOT_GITHUB_TOKEN COPILOT_PROVIDERS_CONFIG", StringComparison.Ordinal));
+        AssertArgumentsContain(
+            DockerAgentWorkspacePreparer.BuildContainerCreateArguments(request, "agent-test"), "--dns", "127.0.0.1");
+        AssertNoMountArguments(arguments);
+    }
+
+    [Fact]
+    public async Task DockerRunnerRejectsUnvalidatedLocalRelayBeforeDockerExecution()
+    {
+        using TemporaryDirectory source = new();
+        using TemporaryDirectory workspace = new();
+        AgentExecutionRequest request = Request(source.Path, workspace.Path);
+        request = request with
+        {
+            Invocation = request.Invocation with
+            {
+                LocalProvider = new("local", "http://127.0.0.1:8080/v1", "qwen", 24000, 4096)
+            }
+        };
+        var runner = new DockerAgentRunner();
+        Assert.Contains("source-restricted relay", (await Assert.ThrowsAsync<AgentExecutionException>(
+            () => runner.RunAsync(request, CancellationToken.None))).Message);
+    }
+
+    [Fact]
+    public async Task LocalEndpointFailureIsRetainedAsFailureNotSuccess()
+    {
+        using TemporaryDirectory source = new();
+        using TemporaryDirectory workspace = new();
+        using TemporaryDirectory evidence = new();
+        AgentExecutionRequest request = Request(source.Path, workspace.Path);
+        request = request with
+        {
+            Invocation = request.Invocation with
+            {
+                LocalProvider = new("local", "http://127.0.0.1:8080/v1", "qwen", 24000, 4096)
+            }
+        };
+        var service = new AgentExecutionService(new FakeAgentRunner(
+            new AgentRunResult(1, "", "local provider connection refused", "", "", TimeSpan.Zero)));
+        AgentEvidenceSummary summary = await service.ExecuteAsync(request, evidence.Path);
+        Assert.Equal("failed", summary.Status);
+        Assert.Equal(1, summary.ExitCode);
+        Assert.Contains("local provider connection refused", File.ReadAllText(Path.Combine(evidence.Path, "stderr.log")));
+        Assert.Null(summary.Cost);
+    }
+
+    [Fact]
     public void IsolatedTrialImageUsesPulledImageAsParent()
     {
         string dockerfile = DockerAgentImagePreparer.BuildIsolatedImageDockerfile(
@@ -180,6 +254,7 @@ public sealed class AgentExecutionTests
         AssertArgumentsContain(create, "--name", "task-agent");
         AssertArgumentsContain(create, "--label", "com.bartr.wharf.managed=true");
         AssertArgumentsContain(create, "--network", request.Network);
+        Assert.DoesNotContain("--dns", create);
         AssertArgumentsContain(create, "--memory", "8g");
         AssertArgumentsContain(create, "--pids-limit", "1024");
         Assert.DoesNotContain("--cpuset-cpus", create);

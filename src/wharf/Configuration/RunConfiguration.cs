@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Wharf.Agent;
+using Wharf.Copilot;
 
 namespace Wharf.Configuration;
 
@@ -59,7 +60,8 @@ public sealed record RunConfiguration(
     bool ShortestFirst = false,
     bool NoOp = false,
     bool Oracle = false,
-    string Cli = "copilot");
+    string Cli = "copilot",
+    CopilotLocalProvider? LocalProvider = null);
 
 public sealed record RunConfigurationOverrides(
     int? K = null,
@@ -74,7 +76,8 @@ public sealed record RunConfigurationOverrides(
     string? CliVersion = null,
     bool? NoOp = null,
     bool? Oracle = null,
-    string? Cli = null);
+    string? Cli = null,
+    CopilotLocalProvider? LocalProvider = null);
 
 public sealed class RunConfigurationException(string message) : Exception(message);
 
@@ -203,6 +206,13 @@ public static class UserConfigurationLoader
 
 public static class RunConfigurationResolver
 {
+    internal static readonly string[] LocalProviderEnvironmentNames =
+    [
+        "WHARF_LOCAL_PROVIDER_NAME", "WHARF_LOCAL_PROVIDER_URL", "WHARF_LOCAL_PROVIDER_MODEL",
+        "WHARF_LOCAL_PROVIDER_MAX_PROMPT_TOKENS", "WHARF_LOCAL_PROVIDER_MAX_OUTPUT_TOKENS",
+        "WHARF_LOCAL_PROVIDER_RELAY_UPSTREAM", "WHARF_LOCAL_PROVIDER_RELAY_SUBNET"
+    ];
+
     public const string DefaultCopilotCli = "copilot";
     public const string DefaultCopilotModel = "hydrafusion";
     public const string DefaultClaudeModel = "claude-sonnet-5-5";
@@ -216,7 +226,8 @@ public static class RunConfigurationResolver
             "WHARF_CONTAINER_CPUS", "WHARF_OUTPUT_FORMAT", "WHARF_OUTPUT_DIRECTORY",
             "WHARF_MODEL", "WHARF_EFFORT", "WHARF_CLI", "WHARF_RETAIN_WORKSPACES",
             "WHARF_CLI_VERSION", "CLI_VERSION", "WHARF_API_KEY", "WHARF_TOKEN", "WHARF_PASSWORD"
-        }.ToDictionary(name => name, Environment.GetEnvironmentVariable, StringComparer.Ordinal);
+        }.Concat(LocalProviderEnvironmentNames)
+            .ToDictionary(name => name, Environment.GetEnvironmentVariable, StringComparer.Ordinal);
 
     public static string ResolveEffectiveEffort(string model, string effort) =>
         model.Equals("hydrafusion", StringComparison.OrdinalIgnoreCase) &&
@@ -259,14 +270,15 @@ public static class RunConfigurationResolver
             "jobs");
         string cli = Pick(overrides.Cli, environment.GetValueOrDefault("WHARF_CLI"), null, DefaultCopilotCli);
         _ = AgentCli.For(cli);
+        CopilotLocalProvider? localProvider = overrides.LocalProvider ?? ResolveLocalProvider(environment);
         string model = Pick(
             overrides.Model, EnvironmentValue("WHARF_MODEL"), null,
-            cli switch
+            localProvider?.Name ?? (cli switch
             {
                 "claude" => DefaultClaudeModel,
                 "codex" => DefaultCodexModel,
                 _ => DefaultCopilotModel
-            });
+            }));
         string effort = Pick(overrides.Effort, EnvironmentValue("WHARF_EFFORT"), null, "default");
         if (cli == "copilot")
             effort = ResolveEffectiveEffort(model, effort);
@@ -304,7 +316,30 @@ public static class RunConfigurationResolver
             overrides.ShortestFirst ?? defaults.ShortestFirst ?? false,
             overrides.NoOp ?? false,
             overrides.Oracle ?? false,
-            cli);
+            cli,
+            localProvider);
+    }
+
+    private static CopilotLocalProvider? ResolveLocalProvider(IReadOnlyDictionary<string, string?> environment)
+    {
+        if (!LocalProviderEnvironmentNames.Any(name => environment.GetValueOrDefault(name) is not null))
+            return null;
+        string Required(string name) =>
+            !string.IsNullOrWhiteSpace(environment.GetValueOrDefault(name))
+                ? environment[name]!
+                : throw new RunConfigurationException($"local provider configuration requires {name}");
+        int Limit(string name) =>
+            int.TryParse(Required(name), out int value) && value > 0
+                ? value
+                : throw new RunConfigurationException($"{name} must be a positive integer");
+        return new CopilotLocalProvider(
+            Required("WHARF_LOCAL_PROVIDER_NAME"),
+            Required("WHARF_LOCAL_PROVIDER_URL"),
+            Required("WHARF_LOCAL_PROVIDER_MODEL"),
+            Limit("WHARF_LOCAL_PROVIDER_MAX_PROMPT_TOKENS"),
+            Limit("WHARF_LOCAL_PROVIDER_MAX_OUTPUT_TOKENS"),
+            RelayUpstream: environment.GetValueOrDefault("WHARF_LOCAL_PROVIDER_RELAY_UPSTREAM"),
+            RelaySubnet: environment.GetValueOrDefault("WHARF_LOCAL_PROVIDER_RELAY_SUBNET"));
     }
 
     internal static void RejectObsoleteEnvironment(IReadOnlyDictionary<string, string?> environment)
@@ -378,6 +413,21 @@ public static class RunConfigurationValidator
         RequirePositive(configuration.N, "N");
         RequirePositive(configuration.P, "P");
         _ = AgentCli.For(configuration.Cli);
+        if (configuration.LocalProvider is { } provider)
+        {
+            try
+            {
+                provider.Validate(configuration.Cli, configuration.CliVersion);
+            }
+            catch (CopilotAdapterException exception)
+            {
+                throw new RunConfigurationException(exception.Message);
+            }
+            if (configuration.NoOp || configuration.Oracle || configuration.Effort != "default" ||
+                configuration.Model.Equals("hydrafusion", StringComparison.OrdinalIgnoreCase))
+                throw new RunConfigurationException(
+                    "local providers require a non-HydraFusion agent run with default effort, not baseline modes");
+        }
         ValidateTimeout(configuration.Timeouts.SetupSeconds, "setupSeconds");
         ValidateTimeout(configuration.Timeouts.AgentSeconds, "agentSeconds");
         ValidateTimeout(configuration.Timeouts.VerifierSeconds, "verifierSeconds");

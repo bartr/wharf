@@ -13,6 +13,48 @@ namespace Wharf.Tests;
 public sealed class SmokeServiceTests
 {
     [Fact]
+    public void SmokePropagatesOnlyExplicitWharfLocalProviderPolicyToOrdinaryRunConfiguration()
+    {
+        var environment = RunConfigurationTests.LocalProviderEnvironment();
+        environment["COPILOT_PROVIDER_BASE_URL"] = "https://unapproved.example/v1";
+        environment["COPILOT_PROVIDER_BEARER_TOKEN"] = "synthetic-unapproved-secret";
+        environment["COPILOT_OFFLINE"] = "false";
+        RunConfiguration smoke = SmokeService.ResolveConfiguration("jobs",
+            cliVersion: "1.0.119", environment: environment, defaults: new UserConfiguration());
+        RunConfiguration run = RunConfigurationResolver.Resolve(null,
+            new(CliVersion: "1.0.119", K: 1, N: 1, P: 1), environment);
+        Assert.Equal(run.LocalProvider, smoke.LocalProvider);
+        Assert.Equal("http://127.0.0.1:8080/v1", smoke.LocalProvider!.Endpoint);
+        Assert.True(smoke.LocalProvider.Offline);
+        Assert.Equal("qwen-local", smoke.Model);
+        Assert.DoesNotContain("synthetic-unapproved-secret", RunConfigurationRenderer.Render(smoke, "json"));
+    }
+
+    [Fact]
+    public void RawCopilotEnvironmentDoesNotOptSmokeIntoLocalProvider()
+    {
+        RunConfiguration configuration = SmokeService.ResolveConfiguration("jobs",
+            environment: new Dictionary<string, string?>
+            {
+                ["COPILOT_PROVIDER_BASE_URL"] = "http://127.0.0.1:8080/v1",
+                ["COPILOT_OFFLINE"] = "true"
+            }, defaults: new UserConfiguration());
+        Assert.Null(configuration.LocalProvider);
+        Assert.Equal("hydrafusion", configuration.Model);
+    }
+
+    [Fact]
+    public void SmokeRejectsIncompleteLocalPolicyBeforeCreatingOutput()
+    {
+        string output = $"local-smoke-invalid-{Guid.NewGuid():N}";
+        Assert.Throws<RunConfigurationException>(() => SmokeService.ResolveConfiguration(output,
+            cliVersion: "1.0.119",
+            environment: new Dictionary<string, string?> { ["WHARF_LOCAL_PROVIDER_NAME"] = "local" },
+            defaults: new UserConfiguration()));
+        Assert.False(Directory.Exists(output));
+    }
+
+    [Fact]
     public void SmokeKeepsSingleTrialConcurrencyAndUsesOperationalDefaults()
     {
         RunConfiguration configuration = SmokeService.ResolveConfiguration(

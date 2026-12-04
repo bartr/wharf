@@ -77,7 +77,20 @@ public sealed class RunService
         int? batchSize = null)
     {
         RunBatch.ValidateSize(batchSize);
-        if (resume is not null && RetainedRunMetadataStore.Read(resume.RunDirectory)?.Backend == "kubernetes")
+        RetainedRunMetadata? retainedPlan = resume is null ? null : RetainedRunMetadataStore.Read(resume.RunDirectory);
+        if (retainedPlan?.Configuration.LocalProvider != configuration.LocalProvider && retainedPlan is not null)
+            throw new RunException("resume must restore immutable local provider policy; " +
+                CopilotLocalProvider.LiveExecutionBlockedMessage);
+        if (configuration.LocalProvider is { } localProvider)
+        {
+            RunConfigurationValidator.Validate(configuration with { OutputDirectory = "jobs" });
+            if (localProvider.RelaySubnet is null || localProvider.RelayUpstream is null)
+                throw new RunException(CopilotLocalProvider.LiveExecutionBlockedMessage +
+                    "; configure relayUpstream and relaySubnet");
+            if (verifierPreparation is not null)
+                throw new RunException("local provider relay requires the Docker backend");
+        }
+        if (retainedPlan?.Backend == "kubernetes")
             throw new RunException("Kubernetes smoke continuation is unsupported");
         if (verifierPreparation is not null && (resume is not null || batchSize is not null ||
             configuration.NoOp || configuration.Oracle || configuration.K != 1 ||
@@ -142,6 +155,37 @@ public sealed class RunService
         scheduledAttempts = scheduledAttempts.Take(batchSize ?? scheduledAttempts.Count).ToArray();
         string runId = Guid.NewGuid().ToString("N")[..8];
         CopilotInvocation invocation = invocationFactory(configuration);
+        if (invocation.LocalProvider != configuration.LocalProvider)
+            throw new RunException(CopilotLocalProvider.LiveExecutionBlockedMessage);
+        using LocalProviderNetwork? localNetwork = configuration.LocalProvider is null ? null :
+            LocalProviderNetwork.CreateAsync(configuration.LocalProvider,
+                invocation.CredentialValue ?? throw new RunException("local relay bearer credential is required"),
+                message => logger.Info(message,
+                    message.Contains("cleanup failed", StringComparison.Ordinal) ? message : null,
+                    message.Contains("cleanup failed", StringComparison.Ordinal) ? "LocalProviderCleanup" : null),
+                cancellationToken).GetAwaiter().GetResult();
+
+        async Task<AgentExecutionRequest> PrepareWorkspaceAsync(
+            AgentExecutionRequest request, CancellationToken preparationCancellationToken)
+        {
+            await workspacePreparer.PrepareAsync(request, preparationCancellationToken);
+            if (localNetwork is null)
+                return request;
+            string name = request.ContainerName ?? throw new AgentExecutionException("local agent container identity is required");
+            try
+            {
+                await localNetwork.AuthorizeAsync(name, preparationCancellationToken);
+                return request with { LocalProviderNetwork = localNetwork };
+            }
+            catch
+            {
+                DockerProcessResult removed = await DockerAgentProcess.RunAsync(
+                    ["rm", "--force", name], null, null, CancellationToken.None);
+                if (removed.ExitCode != 0)
+                    logger.Info("local agent authorization cleanup failed", removed.StandardError, "LocalProviderCleanup");
+                throw;
+            }
+        }
         configuration = configuration with { CliVersion = invocation.EffectiveVersion };
         string resolvedOutput = Path.GetFullPath(outputDirectory);
         string jobDirectory;
@@ -384,7 +428,7 @@ public sealed class RunService
                                     image,
                                     task.RootPath,
                                     workspaceDirectory,
-                                    "bridge",
+                                    localNetwork?.NetworkName ?? "bridge",
                                     invocation with
                                     {
                                         Arguments = invocation.Arguments
@@ -407,9 +451,7 @@ public sealed class RunService
                                         batch.Stop(failure, trialDirectory, attempt, configuration);
                                     });
                                 logger.Info($"{prefix} status=preparing-workspace");
-                                await workspacePreparer.PrepareAsync(
-                                    request,
-                                    preparationCancellationToken);
+                                request = await PrepareWorkspaceAsync(request, preparationCancellationToken);
                                 logger.Info($"{prefix} status=workspace-ready");
                                 return request;
                             },
@@ -456,9 +498,7 @@ public sealed class RunService
                                         retryNumber),
                                     async prepareCancellationToken =>
                                     {
-                                        await workspacePreparer.PrepareAsync(
-                                            retryRequest,
-                                            prepareCancellationToken);
+                                        retryRequest = await PrepareWorkspaceAsync(retryRequest, prepareCancellationToken);
                                         return true;
                                     },
                                     retryCancellationToken);
@@ -530,6 +570,13 @@ public sealed class RunService
                             $"{prefix} status=agent-failed error={exception.Message}",
                             exception.Message,
                             exception.ErrorType);
+                    }
+                    catch (CopilotAdapterException exception)
+                    {
+                        agentErrorType = "Invocation";
+                        CompleteExecutionStage("failed", exception.Message, agentErrorType);
+                        File.WriteAllText(Path.Combine(trialDirectory, "agent", "error.txt"), exception.Message);
+                        logger.Info($"{prefix} status=local-provider-authorization-failed", exception.Message, agentErrorType);
                     }
                     catch (AgentImageException exception)
                     {
@@ -1262,7 +1309,8 @@ public sealed class RunService
             ResolveCredential(
                 configuration.Credentials,
                 configuration.Cli,
-                Environment.GetEnvironmentVariable("CODEX_HOME"));
+                Environment.GetEnvironmentVariable("CODEX_HOME"),
+                localProvider: configuration.LocalProvider is not null);
         CopilotInvocation invocation = adapter.PrepareAsync(
             new CopilotAdapterOptions(
                 configuration.CliVersion,
@@ -1272,7 +1320,8 @@ public sealed class RunService
                 [],
                 credentialSource,
                 [],
-                new HashSet<string>(StringComparer.Ordinal)),
+                new HashSet<string>(StringComparer.Ordinal),
+                configuration.LocalProvider),
             CancellationToken.None).GetAwaiter().GetResult();
         return configuredCredential is null
             ? invocation
@@ -1282,9 +1331,17 @@ public sealed class RunService
     internal static (CopilotCredentialSource Source, string? Value) ResolveCredential(
         SecretSettings credentials,
         string cli = "copilot",
-        string? codexHome = null)
+        string? codexHome = null,
+        bool localProvider = false)
     {
         AgentCli selected = AgentCli.For(cli);
+        if (localProvider)
+        {
+            if (cli != "copilot")
+                throw new CopilotAdapterException("local providers require Copilot CLI");
+            return (new CopilotCredentialSource(
+                CopilotCredentialSourceKind.File, "~/.wharf/copilot-local-provider"), null);
+        }
         if (cli == "codex")
             return (new CopilotCredentialSource(
                 CopilotCredentialSourceKind.File,

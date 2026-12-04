@@ -158,18 +158,9 @@ public sealed class SmokeService
         IReadOnlyDictionary<string, string?>? environment = null,
         UserConfiguration? defaults = null)
     {
-        RunConfiguration configuration = RunConfigurationResolver.Resolve(
-            defaults ?? UserConfigurationLoader.Load(),
-            new RunConfigurationOverrides(
-                K: 1,
-                N: 1,
-                P: 1,
-                Cli: cli,
-                Model: model,
-                Effort: effort,
-                CliVersion: cliVersion,
-                OutputDirectory: outputDirectory),
-            environment ?? new Dictionary<string, string?>
+        if (environment is null)
+        {
+            var values = new Dictionary<string, string?>
             {
                 ["MODEL"] = Environment.GetEnvironmentVariable("MODEL"),
                 ["WHARF_MODEL"] = Environment.GetEnvironmentVariable("WHARF_MODEL"),
@@ -181,7 +172,23 @@ public sealed class SmokeService
                 ["WHARF_API_KEY"] = Environment.GetEnvironmentVariable("WHARF_API_KEY"),
                 ["WHARF_TOKEN"] = Environment.GetEnvironmentVariable("WHARF_TOKEN"),
                 ["WHARF_PASSWORD"] = Environment.GetEnvironmentVariable("WHARF_PASSWORD")
-            });
+            };
+            foreach (string name in RunConfigurationResolver.LocalProviderEnvironmentNames)
+                values[name] = Environment.GetEnvironmentVariable(name);
+            environment = values;
+        }
+        RunConfiguration configuration = RunConfigurationResolver.Resolve(
+            defaults ?? UserConfigurationLoader.Load(),
+            new RunConfigurationOverrides(
+                K: 1,
+                N: 1,
+                P: 1,
+                Cli: cli,
+                Model: model,
+                Effort: effort,
+                CliVersion: cliVersion,
+                OutputDirectory: outputDirectory),
+            environment);
         RunConfigurationValidator.Validate(configuration with { OutputDirectory = "jobs" });
         return configuration;
     }

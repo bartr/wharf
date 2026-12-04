@@ -3,11 +3,55 @@ using System.Text.Json.Nodes;
 using Wharf.Configuration;
 using Wharf.Recovery;
 using Wharf.Tasks;
+using Wharf.Copilot;
+using Wharf.Run;
 
 namespace Wharf.Tests;
 
 public sealed class RetainedRunResumePlannerTests : IDisposable
 {
+    [Fact]
+    public async Task LocalProviderRoundTripsWithoutSecretsAndResumeBatchIgnoreCurrentDefaults()
+    {
+        var provider = new CopilotLocalProvider(
+            "retained-local", "http://172.18.0.1:8080/v1", "retained-qwen", 24000, 4096,
+            RelayUpstream: "http://127.0.0.1:18080/v1", RelaySubnet: "172.18.0.0/29");
+        RetainedRunFixture fixture = CreateRun(k: 1, effort: "default",
+            version: "1.0.119", localProvider: provider);
+        string metadata = File.ReadAllText(Path.Combine(fixture.RunDirectory, RetainedRunMetadataStore.FileName));
+        Assert.DoesNotContain("should-not-persist", metadata);
+        Assert.Equal(provider, RetainedRunMetadataStore.Read(fixture.RunDirectory)!.Configuration.LocalProvider);
+
+        var environment = RunConfigurationTests.LocalProviderEnvironment();
+        RunConfiguration current = RunConfigurationResolver.Resolve(null,
+            new(CliVersion: "1.0.119"), environment);
+        Assert.NotEqual(provider, current.LocalProvider);
+        Assert.Equal(provider, new RetainedRunResumePlanner().Plan(fixture.RunDirectory).Configuration.LocalProvider);
+        Assert.Equal(provider, BatchRunPlanning.Plan(fixture.RunDirectory, 1).Configuration.LocalProvider);
+        var resumed = await WharfAppTests.InvokeWithUserConfig("""{"unknown":true}""",
+            "resume", "--run-directory", fixture.RunDirectory, "--dry-run");
+        var batch = await WharfAppTests.InvokeWithUserConfig("""{"unknown":true}""",
+            "run", "--run-directory", fixture.RunDirectory, "-b", "1", "--dry-run");
+        Assert.Equal(0, resumed.ExitCode);
+        Assert.Equal(0, batch.ExitCode);
+        Assert.Contains("local-provider=retained-local offline=true (retained policy)", resumed.Output);
+        Assert.Contains("local-provider=retained-local offline=true (retained policy)", batch.Output);
+    }
+
+    [Fact]
+    public void ResumeRejectsModifiedOnlineLocalProviderPolicyWithoutRewritingIt()
+    {
+        RetainedRunFixture fixture = CreateRun(k: 1, effort: "default", version: "1.0.119",
+            localProvider: new("local", "http://127.0.0.1:8080/v1", "qwen", 24000, 4096));
+        string path = Path.Combine(fixture.RunDirectory, RetainedRunMetadataStore.FileName);
+        JsonNode metadata = JsonNode.Parse(File.ReadAllText(path))!;
+        metadata["configuration"]!["localProvider"]!["offline"] = false;
+        string modified = metadata.ToJsonString();
+        File.WriteAllText(path, modified);
+        Assert.Throws<RecoveryException>(() => new RetainedRunResumePlanner().Plan(fixture.RunDirectory));
+        Assert.Equal(modified, File.ReadAllText(path));
+    }
+
     [Fact]
     public async Task ResumeAndBatchPreviewIgnoreInvalidCurrentUserConfig()
     {
@@ -292,11 +336,13 @@ public sealed class RetainedRunResumePlannerTests : IDisposable
         string effort = "max",
         int? selectedTaskCount = null,
         bool noOp = false,
-        string cli = "copilot")
+        string cli = "copilot",
+        string version = "1.0.95",
+        CopilotLocalProvider? localProvider = null)
     {
         string runDirectory = Path.Combine(
             temporaryRoot,
-            noOp ? "baseline-no-op" : $"{cli}-test-model-{effort}-1.0.95",
+            noOp ? "baseline-no-op" : $"{cli}-test-model-{effort}-{version}",
             "all-1");
         Directory.CreateDirectory(runDirectory);
         IReadOnlyList<HarborTask> loadedTasks =
@@ -315,7 +361,7 @@ public sealed class RetainedRunResumePlannerTests : IDisposable
             "jobs",
             "test-model",
             effort,
-            "1.0.95",
+            version,
             [],
             [],
             30,
@@ -323,7 +369,8 @@ public sealed class RetainedRunResumePlannerTests : IDisposable
             "default",
             new SecretSettings(Token: "should-not-persist"),
             NoOp: noOp,
-            Cli: cli);
+            Cli: cli,
+            LocalProvider: localProvider);
         WriteJson(
             Path.Combine(runDirectory, "run.jsonl"),
             new

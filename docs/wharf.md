@@ -602,6 +602,89 @@ later renamed WharfSWE. Java coverage remains a future goal.
 - Resume and batch continuation restore retained configuration without loading
   current user defaults; retain secret-free resolved settings with every new run.
 
+### Local Copilot provider policy (experimental)
+
+The opt-in local-provider configuration and adapter support only Copilot CLI
+`1.0.119`, OpenAI-compatible Chat Completions, and offline operation. A managed,
+authenticated, source-restricted relay has passed synthetic Docker isolation
+and pinned-CLI success/failure checks. Genuine Qwen execution through Wharf's
+agent and pristine verifier remains **unqualified**: no running remote VM was
+available for that smoke. These checks are not a model-effectiveness result.
+
+Set all five run-specific environment variables to preview non-secret policy:
+
+```bash
+# Start at the repository root.
+cd smoke
+export WHARF_LOCAL_PROVIDER_NAME=qwen-local
+export WHARF_LOCAL_PROVIDER_URL=http://127.0.0.1:8080/v1
+export WHARF_LOCAL_PROVIDER_MODEL=qwen
+export WHARF_LOCAL_PROVIDER_MAX_PROMPT_TOKENS=24000
+export WHARF_LOCAL_PROVIDER_MAX_OUTPUT_TOKENS=4096
+wharf run --dry-run --cli-version 1.0.119 --output-format json
+```
+
+These are illustrative model/limit values, not verified GPU runtime settings.
+The loopback URL is suitable for a configuration preview, not a route from a
+Docker container to the host. Endpoints must use a private IPv4 or loopback IP
+literal and `/v1`, without URL credentials, query, or fragment. Use positive
+token limits matching the actual model and `default` effort; HydraFusion and
+baseline modes cannot be combined with local-provider policy. The provider
+name is the default CLI model label, while the wire model is sent to inference.
+
+Live Docker execution additionally requires both
+`WHARF_LOCAL_PROVIDER_RELAY_UPSTREAM` and
+`WHARF_LOCAL_PROVIDER_RELAY_SUBNET`. The upstream must be an existing
+host-loopback HTTP `/v1` tunnel to the private inference service. The subnet
+must be wholly private IPv4, non-overlapping with host routes, and large enough
+for the agents and gateway; the provider URL must name a usable gateway
+address inside it. For example, the synthetic checks used
+`10.249.249.0/29` and `http://10.249.249.1:19091/v1`; these are illustrative,
+not reserved for your host. Missing relay policy fails before resource/output
+creation, and there is no bypass flag. Wharf does not provision a GPU VM or
+an SSH tunnel.
+
+The managed relay requires Linux, a local Unix-socket Docker daemon, `ip`,
+`ss`, `nft`, and permission to run narrowly scoped `sudo -A nft` commands.
+It creates a unique internal Docker network and an owned nftables table,
+binds only the dedicated gateway, and authorizes each intended Wharf agent's
+source plus a separate bearer token. Only model listing and Chat Completions
+are forwarded; upstream redirects and alternate destinations are rejected.
+INPUT rules protect the host listener, and FORWARD rules deny agent
+public/lateral egress. Local agents use a container-loopback DNS upstream,
+not the host's public resolver. Verifiers do not join this network.
+Cleanup revokes sources and removes only the owned network ID and table;
+it never selects unrelated containers or networks by a broad name match.
+Host/root and Docker administrators are trusted; this does not isolate
+against an administrator with host authority.
+
+Do not put provider policy or credentials in the user-defaults file. Existing
+run-plan retention includes the non-secret provider identity, endpoint, wire
+model, limits, offline policy, and relay settings; resume and batch continuation
+restore them without reading current provider environment settings. Resume
+must recreate the retained endpoint or fail explicitly rather than picking
+a new address.
+
+The adapter's local authentication source is a separate, private
+`~/.wharf/copilot-local-provider` bearer-token file (protect the directory with
+mode `0700` and file with `0600`). Provision an independent high-entropy relay
+key; never overwrite an existing operator key. It never reuses `~/.wharf/copilot` or
+`WHARF_TOKEN` as a provider credential and never fabricates GitHub auth.
+Resolved bearer values use the existing transient Docker-process credential
+channel, not arguments, rendered settings, or retained configuration.
+Arbitrary host-shell `COPILOT_*` variables do not configure Wharf's local
+provider. The offline invocation disables system proxies, bypasses proxies,
+uses a separate Copilot home, and clears alternative provider credentials and
+registry overrides before CLI startup. Synthetic Docker checks exercised the
+actual pinned CLI with a working and a disconnected upstream, verified
+explicit failure without additional denied agent-egress packets, and denied
+an unrelated container, public egress, and public DNS resolution. They do not
+replace a genuine Wharf smoke. Local inference does not manufacture Copilot
+AI Credits or USD charges; retain any GPU rental/runtime costs separately.
+
+Absent the five opt-in variables, hosted configuration and invocation remain
+unchanged. See the [implementation evidence and remaining smoke gap](../.github/tracking/2026-12-04-copilot-local-provider-changes.md).
+
 ## Task ordering and selection
 
 - Randomize task start order with a recorded deterministic seed.

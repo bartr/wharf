@@ -1,10 +1,115 @@
 using System.Net;
+using System.Text.Json;
 using Wharf.Copilot;
 
 namespace Wharf.Tests;
 
 public sealed class CopilotAdapterTests
 {
+    [Fact]
+    public async Task LocalProviderUsesPinnedOfflineInterfaceAndSeparateSecretTransport()
+    {
+        string path = Path.GetTempFileName();
+        try
+        {
+            await File.WriteAllTextAsync(path, "synthetic-relay-secret\n");
+            var probe = new FakeProbe("9.9.9");
+            var provider = new CopilotLocalProvider(
+                "local", "http://172.18.0.1:8080/v1", "qwen", 24000, 4096);
+            CopilotInvocation invocation = await new CopilotAdapter(probe).PrepareAsync(
+                Options(requestedVersion: "1.0.119", nativeEffort: "default", frontierEffort: "default",
+                    model: "local", credential: new(CopilotCredentialSourceKind.File, path)) with
+                { LocalProvider = provider });
+            Assert.Equal(provider, invocation.LocalProvider);
+            Assert.Equal("true", invocation.Environment["COPILOT_OFFLINE"]);
+            Assert.Equal("/home/wharf/.copilot-local", invocation.Environment["COPILOT_HOME"]);
+            Assert.Equal("false", invocation.Environment["COPILOT_SYSTEM_PROXY"]);
+            Assert.Equal("*", invocation.Environment["NO_PROXY"]);
+            Assert.Equal(provider.Endpoint, invocation.Environment["COPILOT_PROVIDER_BASE_URL"]);
+            Assert.Equal("openai", invocation.Environment["COPILOT_PROVIDER_TYPE"]);
+            Assert.Equal("completions", invocation.Environment["COPILOT_PROVIDER_WIRE_API"]);
+            Assert.Equal("http", invocation.Environment["COPILOT_PROVIDER_TRANSPORT"]);
+            Assert.Equal("qwen", invocation.Environment["COPILOT_PROVIDER_WIRE_MODEL"]);
+            Assert.Equal("24000", invocation.Environment["COPILOT_PROVIDER_MAX_PROMPT_TOKENS"]);
+            Assert.Equal("4096", invocation.Environment["COPILOT_PROVIDER_MAX_OUTPUT_TOKENS"]);
+            Assert.Equal("COPILOT_PROVIDER_BEARER_TOKEN", invocation.Environment["WHARF_COPILOT_CREDENTIAL_VARIABLE"]);
+            Assert.Equal("synthetic-relay-secret", invocation.CredentialValue);
+            Assert.DoesNotContain("synthetic-relay-secret", invocation.RedactedCommand);
+            Assert.DoesNotContain("synthetic-relay-secret", invocation.ToString());
+            Assert.DoesNotContain("synthetic-relay-secret", string.Join(' ', invocation.Environment.Values));
+            Assert.DoesNotContain("synthetic-relay-secret", JsonSerializer.Serialize(invocation));
+            Assert.DoesNotContain("--credential-stdin", invocation.Arguments);
+            Assert.DoesNotContain("--endpoint", invocation.Arguments);
+            Assert.DoesNotContain("GH_TOKEN", invocation.Environment.Values);
+            Assert.Equal(0, probe.CallCount);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData(CopilotCredentialSourceKind.Environment)]
+    [InlineData(CopilotCredentialSourceKind.Stdin)]
+    public async Task LocalProviderNeverUsesGithubOrStdinCredentialFallback(CopilotCredentialSourceKind kind)
+    {
+        var options = Options(requestedVersion: "1.0.119", nativeEffort: "default", frontierEffort: "default",
+            credential: new(kind, "GH_TOKEN")) with
+        {
+            LocalProvider = new("local", "http://127.0.0.1:8080/v1", "qwen", 24000, 4096)
+        };
+        Assert.Contains("separate bearer-token file", (await Assert.ThrowsAsync<CopilotAdapterException>(
+            () => new CopilotAdapter(new FakeProbe("1.0.119")).PrepareAsync(options))).Message);
+    }
+
+    [Fact]
+    public async Task MissingLocalCredentialFailsWithoutProbingHostedProvider()
+    {
+        var probe = new FakeProbe("1.0.119");
+        var options = Options(requestedVersion: "1.0.119", nativeEffort: "default", frontierEffort: "default",
+            credential: new(CopilotCredentialSourceKind.File, Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString()))) with
+        {
+            LocalProvider = new("local", "http://127.0.0.1:8080/v1", "qwen", 24000, 4096)
+        };
+        Assert.Contains("does not exist", (await Assert.ThrowsAsync<CopilotAdapterException>(
+            () => new CopilotAdapter(probe).PrepareAsync(options))).Message);
+        Assert.Equal(0, probe.CallCount);
+    }
+
+    [Theory]
+    [InlineData("endpoint")]
+    [InlineData("subagent")]
+    [InlineData("hydrafusion")]
+    public async Task LocalProviderRejectsHostedRoutingOverridesBeforeReadingCredential(string routing)
+    {
+        var options = Options(requestedVersion: "1.0.119", nativeEffort: "default", frontierEffort: "default",
+            model: routing == "hydrafusion" ? "hydrafusion" : "local",
+            credential: new(CopilotCredentialSourceKind.File, "/nonexistent/local-credential"),
+            endpoints: routing == "endpoint" ? ["https://api.github.com/copilot"] : [],
+            subagentModels: routing == "subagent" ? ["hosted-model"] : []) with
+        {
+            LocalProvider = new("local", "http://127.0.0.1:8080/v1", "qwen", 24000, 4096)
+        };
+        Assert.Contains("no hosted endpoint", (await Assert.ThrowsAsync<CopilotAdapterException>(
+            () => new CopilotAdapter(new FakeProbe("1.0.119")).PrepareAsync(options))).Message);
+    }
+
+    [Fact]
+    public async Task HostedInvocationDoesNotReceiveLocalProviderSettings()
+    {
+        CopilotInvocation invocation = await new CopilotAdapter(new FakeProbe("1.2.3")).PrepareAsync(Options());
+        Assert.Null(invocation.LocalProvider);
+        Assert.Equal(new Dictionary<string, string>
+        {
+            ["WHARF_COPILOT_CREDENTIAL_SOURCE"] = "environment",
+            ["WHARF_COPILOT_CREDENTIAL_VARIABLE"] = "GH_TOKEN"
+        }, invocation.Environment);
+        Assert.Equal(
+            ["--model", "gpt-5", "--allow-all-tools", "--no-auto-update", "--reasoning-effort", "medium"],
+            invocation.Arguments);
+    }
+
     [Theory]
     [InlineData("1.2.3", "1.2.3", 0)]
     [InlineData("latest", "1.2.4", 1)]

@@ -17,6 +17,8 @@ public sealed record AgentExecutionRequest(
     Action? AgentStarting = null,
     Action<AgentQuotaFailure>? QuotaDetected = null)
 {
+    internal LocalProviderNetwork? LocalProviderNetwork { get; init; }
+
     public void Validate()
     {
         if (string.IsNullOrWhiteSpace(TaskId) ||

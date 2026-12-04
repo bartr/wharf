@@ -13,6 +13,7 @@ public static class RunConfigurationRenderer
 
     public static string Render(RunConfiguration configuration, string? format)
     {
+        configuration.LocalProvider?.Validate(configuration.Cli, configuration.CliVersion);
         RunConfigurationView view = new(
             configuration.P,
             configuration.NoOp,
@@ -35,7 +36,8 @@ public static class RunConfigurationRenderer
             new SecretSettings(
                 Redact(configuration.Credentials.ApiKey),
                 Redact(configuration.Credentials.Token),
-                Redact(configuration.Credentials.Password)));
+                Redact(configuration.Credentials.Password)),
+            configuration.LocalProvider);
 
         return (format ?? configuration.OutputFormat).Equals("json", StringComparison.Ordinal)
             ? JsonSerializer.Serialize(view, JsonOptions)
@@ -69,6 +71,23 @@ public static class RunConfigurationRenderer
             $"timeouts.verifierSeconds\t{view.Timeouts.VerifierSeconds}"
         ];
 
+        if (view.LocalProvider is { } provider)
+        {
+            lines.AddRange(
+            [
+                $"localProvider.name\t{provider.Name}",
+                $"localProvider.endpoint\t{provider.Endpoint}",
+                $"localProvider.wireModel\t{provider.WireModel}",
+                $"localProvider.maxPromptTokens\t{provider.MaxPromptTokens}",
+                $"localProvider.maxOutputTokens\t{provider.MaxOutputTokens}",
+                $"localProvider.offline\t{provider.Offline.ToString().ToLowerInvariant()}"
+            ]);
+            if (provider.RelayUpstream is not null)
+            {
+                lines.Add($"localProvider.relayUpstream\t{provider.RelayUpstream}");
+                lines.Add($"localProvider.relaySubnet\t{provider.RelaySubnet}");
+            }
+        }
         return string.Join(Environment.NewLine, lines);
     }
 
@@ -94,5 +113,8 @@ public static class RunConfigurationRenderer
         [property: JsonPropertyName("timeouts")] PhaseTimeouts Timeouts,
         [property: JsonPropertyName("mounts")] IReadOnlyList<MountSettings> Mounts,
         [property: JsonPropertyName("artifacts")] IReadOnlyList<string> Artifacts,
-        [property: JsonPropertyName("credentials")] SecretSettings Credentials);
+        [property: JsonPropertyName("credentials")] SecretSettings Credentials,
+        [property: JsonPropertyName("localProvider")]
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        Wharf.Copilot.CopilotLocalProvider? LocalProvider);
 }

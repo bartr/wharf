@@ -11,6 +11,81 @@ namespace Wharf.Tests;
 
 public sealed class RunServiceTests
 {
+    [Fact]
+    public void LocalProviderCredentialNeverFallsBackToConfiguredGithubToken()
+    {
+        var (source, value) = RunService.ResolveCredential(
+            new SecretSettings(Token: "synthetic-github-token"), localProvider: true);
+        Assert.Equal(CopilotCredentialSourceKind.File, source.Kind);
+        Assert.Equal("~/.wharf/copilot-local-provider", source.Reference);
+        Assert.Null(value);
+    }
+
+    [Theory]
+    [InlineData("all")]
+    [InlineData("smoke")]
+    public void UnvalidatedRelayBlocksLocalExecutionBeforeAnySideEffects(string prefix)
+    {
+        string output = Path.Combine(Path.GetTempPath(), $"wharf-local-gate-{Guid.NewGuid():N}");
+        RunConfiguration configuration = RunConfigurationResolver.Resolve(null,
+            new(CliVersion: "1.0.119"), RunConfigurationTests.LocalProviderEnvironment());
+        var images = new UnexpectedImages();
+        var runner = new UnexpectedAgent();
+        using WharfLogger logger = WharfLogger.CreateDeferred(new WharfConfiguration(Quiet: true));
+        var service = new RunService(imagePreparer: images, agentExecution: new AgentExecutionService(runner));
+        string taskRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../fixtures/harbor"));
+        Assert.Contains("source-restricted relay", Assert.Throws<RunException>(() =>
+            service.Execute(taskRoot, output, configuration, logger, attemptPrefix: prefix)).Message);
+        Assert.False(Directory.Exists(output));
+        Assert.Null(logger.JsonlPath);
+        Assert.Equal(0, images.Calls);
+        Assert.Equal(0, runner.Calls);
+    }
+
+    [Fact]
+    public void LocalResumeCannotBypassGateWithHostedConfiguration()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"wharf-local-resume-gate-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(root);
+        try
+        {
+            string taskRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../fixtures/harbor"));
+            var tasks = new HarborTaskLoader().Load(taskRoot);
+            RunConfiguration local = RunConfigurationResolver.Resolve(null,
+                new(CliVersion: "1.0.119"), RunConfigurationTests.LocalProviderEnvironment());
+            RetainedRunMetadataStore.Write(root, taskRoot, local, tasks);
+            RunConfiguration hosted = RunConfigurationResolver.Resolve(null, new(), new Dictionary<string, string?>());
+            string output = Path.Combine(root, "jobs");
+            using WharfLogger logger = WharfLogger.CreateDeferred(new WharfConfiguration(Quiet: true));
+            Assert.Contains("source-restricted relay", Assert.Throws<RunException>(() =>
+                new RunService().Execute(taskRoot, output, hosted, logger,
+                    resume: new RunResumeTarget(root, []))).Message);
+            Assert.False(Directory.Exists(output));
+            Assert.Null(logger.JsonlPath);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void LocalInvocationCannotBypassGateWithHostedConfiguration()
+    {
+        string output = Path.Combine(Path.GetTempPath(), $"wharf-local-invocation-gate-{Guid.NewGuid():N}");
+        string taskRoot = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../fixtures/harbor"));
+        RunConfiguration hosted = RunConfigurationResolver.Resolve(null, new(), new Dictionary<string, string?>());
+        using WharfLogger logger = WharfLogger.CreateDeferred(new WharfConfiguration(Quiet: true));
+        var service = new RunService(invocationFactory: _ => new CopilotInvocation(
+            "copilot", [], new Dictionary<string, string>(), false, "1.0.119", "1.0.119",
+            "local", "default", "default", [], [],
+            LocalProvider: new("local", "http://127.0.0.1:8080/v1", "qwen", 24000, 4096)));
+        Assert.Contains("source-restricted relay", Assert.Throws<RunException>(() =>
+            service.Execute(taskRoot, output, hosted, logger)).Message);
+        Assert.False(Directory.Exists(output));
+        Assert.Null(logger.JsonlPath);
+    }
+
     [Theory]
     [InlineData("all")]
     [InlineData("smoke")]

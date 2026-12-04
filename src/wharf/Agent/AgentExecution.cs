@@ -263,6 +263,11 @@ public sealed partial class DockerAgentRunner : IAgentRunner
         CancellationToken cancellationToken)
     {
         request.Validate();
+        if (request.Invocation.LocalProvider is not null &&
+            (request.LocalProviderNetwork is null ||
+             request.Network != request.LocalProviderNetwork.NetworkName ||
+             !request.LocalProviderNetwork.IsAuthorized(request.ContainerName)))
+            throw new AgentExecutionException(Wharf.Copilot.CopilotLocalProvider.LiveExecutionBlockedMessage);
         string containerName = request.ContainerName ?? $"agent-{Guid.NewGuid():N}";
         Stopwatch stopwatch = Stopwatch.StartNew();
         IReadOnlyList<string> arguments = BuildAgentArguments(request, containerName);
@@ -380,6 +385,8 @@ public sealed partial class DockerAgentRunner : IAgentRunner
             else
             {
                 usage = CopilotUsageParser.Parse(standardError, debugLogDirectory);
+                if (request.Invocation.LocalProvider is not null && usage is not null)
+                    usage = usage with { AiCredits = null, CostUsd = null };
             }
             return new AgentRunResult(
                 exitCode,
@@ -399,7 +406,15 @@ public sealed partial class DockerAgentRunner : IAgentRunner
         }
         finally
         {
-            await RemoveContainerAsync(containerName);
+            try
+            {
+                if (request.LocalProviderNetwork is not null)
+                    await request.LocalProviderNetwork.RevokeAfterExecutionAsync(containerName);
+            }
+            finally
+            {
+                await RemoveContainerAsync(containerName);
+            }
         }
     }
 
@@ -471,7 +486,16 @@ public sealed partial class DockerAgentRunner : IAgentRunner
         arguments.Add(containerName);
         arguments.Add("/bin/bash");
         arguments.Add("-lc");
-        string command = request.Invocation.Cli == "codex"
+        string command = request.Invocation.LocalProvider is not null
+            ? """
+              (
+                  unset GH_TOKEN GITHUB_TOKEN COPILOT_GITHUB_TOKEN COPILOT_PROVIDERS_CONFIG \
+                      COPILOT_PROVIDER_API_KEY COPILOT_PROVIDER_API_KEY_COMMAND COPILOT_PROVIDER_HEADERS \
+                      COPILOT_PROVIDER_MODEL_ID COPILOT_PROVIDER_AZURE_API_VERSION COPILOT_PROVIDER_VISION
+                  "$@"
+              )
+              """
+            : request.Invocation.Cli == "codex"
             ? """
               (
                   set -e
@@ -868,6 +892,7 @@ public sealed class DockerAgentWorkspacePreparer : IAgentWorkspacePreparer
             "--name", containerName,
             "--label", "com.bartr.wharf.managed=true",
             "--network", request.Network,
+            .. request.Invocation.LocalProvider is null ? Array.Empty<string>() : ["--dns", "127.0.0.1"],
             "--memory", "8g",
             "--pids-limit", "1024",
             "--env", "HOME=/home/wharf",

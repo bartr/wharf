@@ -3,6 +3,7 @@ using Wharf.Configuration;
 using Wharf.State;
 using Wharf.Tasks;
 using Wharf.Run;
+using Wharf.Copilot;
 
 namespace Wharf.Recovery;
 
@@ -32,6 +33,7 @@ internal static class RetainedRunMetadataStore
         string? backend = null,
         string? kubeContext = null)
     {
+        configuration.LocalProvider?.Validate(configuration.Cli, configuration.CliVersion);
         var metadata = new RetainedRunMetadata(
             SchemaVersion,
             Path.GetFullPath(taskRoot),
@@ -91,7 +93,13 @@ internal static class RetainedRunMetadataStore
                     metadata.Configuration.N != 1 || metadata.Configuration.P != 1 || metadata.Tasks.Count != 1))
                 throw new RecoveryException("run plan has invalid backend/context provenance");
 
+            metadata.Configuration.LocalProvider?.Validate(
+                metadata.Configuration.Cli, metadata.Configuration.CliVersion);
             return metadata;
+        }
+        catch (CopilotAdapterException exception)
+        {
+            throw new RecoveryException($"resume run plan has invalid local provider policy: {exception.Message}");
         }
         catch (JsonException exception)
         {

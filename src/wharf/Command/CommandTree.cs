@@ -317,6 +317,8 @@ public static class CommandTree
                                 $"batch continuation restores immutable run policy; remove {option.Name}");
                     RetainedResumePlan plan = BatchRunPlanning.Plan(
                         directory ?? currentDirectory, requestedBatch.Value);
+                    if (plan.Configuration.LocalProvider is { } batchProvider)
+                        Console.WriteLine($"local-provider={batchProvider.Name} offline=true (retained policy)");
                     BatchRunPlanning.Preview(
                         plan.Attempts.Select(item => item.Attempt).ToArray(),
                         requestedBatch.Value, plan.K *
@@ -545,6 +547,8 @@ public static class CommandTree
                     parseResult.GetValue(tasks),
                     parseResult.GetValue(n),
                     parseResult.GetValue(p));
+                if (plan.Configuration.LocalProvider is { } resumeProvider)
+                    Console.WriteLine($"local-provider={resumeProvider.Name} offline=true (retained policy)");
                 Console.WriteLine(
                     $"resume completed={plan.CompletedCount} pending={plan.Attempts.Count} " +
                     $"K={plan.K} N={plan.N} P={plan.P} model={plan.Model} " +

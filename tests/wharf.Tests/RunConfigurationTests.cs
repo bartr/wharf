@@ -1,10 +1,152 @@
 using System.Text.Json;
 using Wharf.Configuration;
+using Wharf.Copilot;
 
 namespace Wharf.Tests;
 
 public sealed class RunConfigurationTests
 {
+    [Fact]
+    public void LocalProviderIsExplicitAndHostedDefaultsRemainUnchanged()
+    {
+        RunConfiguration hosted = RunConfigurationResolver.Resolve(
+            null, new(), new Dictionary<string, string?>());
+        Assert.Null(hosted.LocalProvider);
+        Assert.Equal("hydrafusion", hosted.Model);
+        RunConfiguration local = RunConfigurationResolver.Resolve(
+            null, new(CliVersion: "1.0.119"), LocalProviderEnvironment());
+        RunConfigurationValidator.Validate(local);
+        Assert.Equal("qwen-local", local.Model);
+        Assert.Equal("qwen", local.LocalProvider!.WireModel);
+        Assert.True(local.LocalProvider.Offline);
+    }
+
+    [Theory]
+    [InlineData("WHARF_LOCAL_PROVIDER_URL", null)]
+    [InlineData("WHARF_LOCAL_PROVIDER_NAME", "")]
+    [InlineData("WHARF_LOCAL_PROVIDER_MAX_PROMPT_TOKENS", "0")]
+    [InlineData("WHARF_LOCAL_PROVIDER_MAX_OUTPUT_TOKENS", "not-a-number")]
+    public void IncompleteLocalProviderFailsExplicitly(string name, string? value)
+    {
+        var environment = LocalProviderEnvironment();
+        environment[name] = value;
+        Assert.Contains(name, Assert.Throws<RunConfigurationException>(() =>
+            RunConfigurationResolver.Resolve(null, new(CliVersion: "1.0.119"), environment)).Message);
+    }
+
+    [Theory]
+    [InlineData("http://0.0.0.0:8080/v1")]
+    [InlineData("https://8.8.8.8/v1")]
+    [InlineData("https://provider.example/v1")]
+    [InlineData("http://user:synthetic-secret@127.0.0.1:8080/v1")]
+    [InlineData("http://127.0.0.1:8080/v1?token=synthetic-secret")]
+    [InlineData("http://127.0.0.1:8080/v1#synthetic-secret")]
+    [InlineData("http://127.0.0.1:0/v1")]
+    public void UnsafeLocalEndpointsAreRejectedWithoutEchoingTheirContents(string endpoint)
+    {
+        RunConfiguration local = RunConfigurationResolver.Resolve(null,
+            new(CliVersion: "1.0.119", LocalProvider: new(
+                "local", endpoint, "qwen", 24000, 4096)),
+            new Dictionary<string, string?>());
+        string error = Assert.Throws<RunConfigurationException>(
+            () => RunConfigurationValidator.Validate(local)).Message;
+        Assert.DoesNotContain("synthetic-secret", error);
+    }
+
+    [Theory]
+    [InlineData("copilot", "latest", true)]
+    [InlineData("copilot", "1.0.120", true)]
+    [InlineData("claude", "1.0.119", true)]
+    [InlineData("copilot", "1.0.119", false)]
+    public void LocalProviderRejectsUnverifiedCliOrOnlinePolicy(string cli, string version, bool offline)
+    {
+        RunConfiguration local = RunConfigurationResolver.Resolve(null,
+            new(Cli: cli, CliVersion: version,
+                LocalProvider: new("local", "http://127.0.0.1:8080/v1", "qwen", 24000, 4096, offline)),
+            new Dictionary<string, string?>());
+        Assert.Throws<RunConfigurationException>(() => RunConfigurationValidator.Validate(local));
+    }
+
+    [Fact]
+    public void InvalidLocalProviderDryRunCreatesNoOutputDirectory()
+    {
+        string directory = $"local-provider-invalid-{Guid.NewGuid():N}";
+        var environment = LocalProviderEnvironment();
+        environment["WHARF_LOCAL_PROVIDER_URL"] = "https://8.8.8.8/v1";
+        Assert.Throws<RunConfigurationException>(() => DryRunService.Execute(
+            new(CliVersion: "1.0.119", OutputDirectory: directory), "json",
+            environment, new UserConfiguration()));
+        Assert.False(Directory.Exists(directory));
+    }
+
+    [Theory]
+    [InlineData("http://8.8.8.8:8080/v1", "10.249.249.0/29")]
+    [InlineData("http://user:synthetic-secret@127.0.0.1:8080/v1", "10.249.249.0/29")]
+    [InlineData("http://127.0.0.1:8080/v1", "10.249.248.0/29")]
+    [InlineData("http://127.0.0.1:8080/v1", "not-a-subnet")]
+    [InlineData("http://127.0.0.1:8080/v1", "10.0.0.0/7")]
+    [InlineData("http://127.0.0.1:8080/v1", "10.249.249.0/31")]
+    public void InvalidRelayPolicyFailsBeforeOutputAndDoesNotEchoSecrets(string upstream, string subnet)
+    {
+        var environment = LocalProviderEnvironment();
+        environment["WHARF_LOCAL_PROVIDER_URL"] = "http://10.249.249.1:19091/v1";
+        environment["WHARF_LOCAL_PROVIDER_RELAY_UPSTREAM"] = upstream;
+        environment["WHARF_LOCAL_PROVIDER_RELAY_SUBNET"] = subnet;
+        string output = $"invalid-relay-{Guid.NewGuid():N}";
+        string error = Assert.Throws<RunConfigurationException>(() => DryRunService.Execute(
+            new(CliVersion: "1.0.119", OutputDirectory: output), "json", environment, new UserConfiguration())).Message;
+        Assert.DoesNotContain("synthetic-secret", error);
+        Assert.False(Directory.Exists(output));
+    }
+
+    [Theory]
+    [InlineData("10.249.249.0/29", "10.249.249.7", false)]
+    [InlineData("10.249.248.0/23", "10.249.249.255", false)]
+    [InlineData("10.249.248.0/23", "10.249.248.255", true)]
+    public void RelayGatewayMustBeAUsableHostAddress(string subnet, string gateway, bool valid)
+    {
+        var provider = new CopilotLocalProvider(
+            "local", $"http://{gateway}:19091/v1", "qwen", 24000, 4096,
+            RelayUpstream: "http://127.0.0.1:8080/v1", RelaySubnet: subnet);
+        if (valid)
+            provider.Validate("copilot", "1.0.119");
+        else
+            Assert.Throws<CopilotAdapterException>(() => provider.Validate("copilot", "1.0.119"));
+    }
+
+    [Theory]
+    [InlineData("text")]
+    [InlineData("json")]
+    public void LocalProviderRenderingRetainsPolicyButNeverCredentials(string format)
+    {
+        var environment = LocalProviderEnvironment();
+        environment["WHARF_TOKEN"] = "synthetic-relay-secret";
+        string rendered = DryRunService.Execute(new(CliVersion: "1.0.119"), format,
+            environment, new UserConfiguration());
+        Assert.Contains("qwen-local", rendered);
+        Assert.Contains("http://127.0.0.1:8080/v1", rendered);
+        Assert.Contains("24000", rendered);
+        Assert.Contains("4096", rendered);
+        Assert.DoesNotContain("synthetic-relay-secret", rendered);
+        if (format == "json")
+        {
+            Assert.Contains("[REDACTED]", rendered);
+            using JsonDocument document = JsonDocument.Parse(rendered);
+            JsonElement provider = document.RootElement.GetProperty("localProvider");
+            Assert.True(provider.GetProperty("offline").GetBoolean());
+            Assert.Equal(24000, provider.GetProperty("maxPromptTokens").GetInt32());
+        }
+    }
+
+    internal static Dictionary<string, string?> LocalProviderEnvironment() => new()
+    {
+        ["WHARF_LOCAL_PROVIDER_NAME"] = "qwen-local",
+        ["WHARF_LOCAL_PROVIDER_URL"] = "http://127.0.0.1:8080/v1",
+        ["WHARF_LOCAL_PROVIDER_MODEL"] = "qwen",
+        ["WHARF_LOCAL_PROVIDER_MAX_PROMPT_TOKENS"] = "24000",
+        ["WHARF_LOCAL_PROVIDER_MAX_OUTPUT_TOKENS"] = "4096"
+    };
+
     [Fact]
     public async Task ConcurrentInitializationPreservesDefaultsAndExistingFiles()
     {

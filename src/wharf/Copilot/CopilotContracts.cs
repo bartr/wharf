@@ -1,9 +1,94 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
+using System.Globalization;
+using System.Buffers.Binary;
 using Wharf.Agent;
 
 namespace Wharf.Copilot;
+
+public sealed record CopilotLocalProvider(
+    [property: JsonPropertyName("name")] string Name,
+    [property: JsonPropertyName("endpoint")] string Endpoint,
+    [property: JsonPropertyName("wireModel")] string WireModel,
+    [property: JsonPropertyName("maxPromptTokens")] int MaxPromptTokens,
+    [property: JsonPropertyName("maxOutputTokens")] int MaxOutputTokens,
+    [property: JsonPropertyName("offline")] bool Offline = true,
+    [property: JsonPropertyName("relayUpstream")] string? RelayUpstream = null,
+    [property: JsonPropertyName("relaySubnet")] string? RelaySubnet = null)
+{
+    public const string SupportedCliVersion = "1.0.119";
+    public const string LiveExecutionBlockedMessage =
+        "local provider live execution is blocked until the dedicated authenticated, source-restricted relay is validated";
+
+    public void Validate(string cli, string version)
+    {
+        if (cli != "copilot" || version != SupportedCliVersion)
+            throw new CopilotAdapterException(
+                $"local providers require Copilot CLI {SupportedCliVersion}; use --cli-version {SupportedCliVersion}");
+        if (!Offline)
+            throw new CopilotAdapterException("local providers require offline mode; hosted fallback is not supported");
+        if (string.IsNullOrWhiteSpace(Name) ||
+            Name.Any(character => !char.IsAsciiLetterOrDigit(character) && character is not ('-' or '_')) ||
+            string.IsNullOrWhiteSpace(WireModel) ||
+            WireModel.Any(character => !char.IsAsciiLetterOrDigit(character) && character is not ('-' or '_' or '.' or '/' or ':')))
+            throw new CopilotAdapterException("local provider name or wire model is invalid");
+        if (MaxPromptTokens <= 0 || MaxOutputTokens <= 0)
+            throw new CopilotAdapterException("local provider prompt and output token limits must be positive");
+        if (!Uri.TryCreate(Endpoint, UriKind.Absolute, out Uri? uri) ||
+            uri.Scheme is not ("http" or "https") ||
+            uri.Port <= 0 ||
+            uri.UserInfo.Length != 0 || uri.Query.Length != 0 || uri.Fragment.Length != 0 ||
+            uri.AbsolutePath != "/v1" ||
+            !IPAddress.TryParse(uri.IdnHost, out IPAddress? address) ||
+            !IsPrivateAddress(address))
+            throw new CopilotAdapterException(
+                "local provider endpoint must use a private or loopback IP literal with /v1 and no credentials, query, or fragment");
+        if (RelayUpstream is not null || RelaySubnet is not null)
+        {
+            if (uri.Scheme != "http" || IPAddress.IsLoopback(address) ||
+                !IPNetwork.TryParse(RelaySubnet, out IPNetwork subnet) ||
+                subnet.BaseAddress.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork ||
+                !IsPrivateSubnet(subnet) || !subnet.Contains(address) ||
+                address.Equals(subnet.BaseAddress) ||
+                IsBroadcastAddress(address, subnet) ||
+                !Uri.TryCreate(RelayUpstream, UriKind.Absolute, out Uri? upstream) ||
+                upstream.Scheme != "http" || upstream.AbsolutePath != "/v1" ||
+                upstream.UserInfo.Length != 0 || upstream.Query.Length != 0 || upstream.Fragment.Length != 0 ||
+                !IPAddress.TryParse(upstream.IdnHost, out IPAddress? upstreamAddress) ||
+                !IPAddress.IsLoopback(upstreamAddress))
+                throw new CopilotAdapterException(
+                    "managed relay requires a private HTTP gateway in relaySubnet and a loopback HTTP /v1 relayUpstream");
+        }
+    }
+
+    private static bool IsPrivateSubnet(IPNetwork subnet)
+    {
+        byte[] bytes = subnet.BaseAddress.GetAddressBytes();
+        return subnet.PrefixLength <= 30 &&
+            (bytes[0] == 10 && subnet.PrefixLength >= 8 ||
+             bytes[0] == 172 && bytes[1] is >= 16 and <= 31 && subnet.PrefixLength >= 12 ||
+             bytes[0] == 192 && bytes[1] == 168 && subnet.PrefixLength >= 16);
+    }
+
+    private static bool IsBroadcastAddress(IPAddress address, IPNetwork subnet)
+    {
+        uint hostMask = uint.MaxValue >> subnet.PrefixLength;
+        return (BinaryPrimitives.ReadUInt32BigEndian(address.GetAddressBytes()) & hostMask) == hostMask;
+    }
+
+    private static bool IsPrivateAddress(IPAddress address)
+    {
+        if (IPAddress.IsLoopback(address))
+            return true;
+        byte[] bytes = address.GetAddressBytes();
+        return bytes.Length == 4 &&
+            (bytes[0] == 10 ||
+             bytes[0] == 172 && bytes[1] is >= 16 and <= 31 ||
+             bytes[0] == 192 && bytes[1] == 168);
+    }
+}
 
 public enum CopilotCredentialSourceKind
 {
@@ -42,7 +127,8 @@ public sealed record CopilotAdapterOptions(
     IReadOnlyList<string> SubagentModels,
     CopilotCredentialSource Credential,
     IReadOnlyList<string> Endpoints,
-    IReadOnlySet<string> AllowedEndpointHosts);
+    IReadOnlySet<string> AllowedEndpointHosts,
+    CopilotLocalProvider? LocalProvider = null);
 
 public sealed record CopilotCliVersion(string Value);
 
@@ -58,13 +144,16 @@ public sealed record CopilotInvocation(
     string FrontierEffort,
     IReadOnlyList<string> SubagentModels,
     IReadOnlyList<string> Endpoints,
-    string? CredentialValue = null,
-    string Cli = "copilot")
+    [property: JsonIgnore] string? CredentialValue = null,
+    string Cli = "copilot",
+    CopilotLocalProvider? LocalProvider = null)
 {
     public string RedactedCommand =>
         string.Join(
             ' ',
             new[] { Executable }.Concat(Arguments.Select(Quote)));
+
+    public override string ToString() => RedactedCommand;
 
     private static string Quote(string value) =>
         value.Any(char.IsWhiteSpace) ? $"\"{value.Replace("\"", "\\\"", StringComparison.Ordinal)}\"" : value;
@@ -109,6 +198,9 @@ public sealed partial class CopilotAdapter
     {
         ValidateOptions(options);
         string? credential = ReadFileCredential(options.Credential);
+        if (options.LocalProvider is not null &&
+            (string.IsNullOrWhiteSpace(credential) || credential.Any(char.IsWhiteSpace) || credential.Any(char.IsControl)))
+            throw new CopilotAdapterException("local provider credential file must contain one nonempty bearer token");
         string requestedVersion = await ResolveVersionAsync(options.RequestedVersion, cancellationToken);
         string effectiveVersion = requestedVersion;
 
@@ -182,6 +274,20 @@ public sealed partial class CopilotAdapter
         {
             ["WHARF_COPILOT_CREDENTIAL_SOURCE"] = options.Credential.Kind.ToString().ToLowerInvariant()
         };
+        if (options.LocalProvider is { } provider)
+        {
+            environment["COPILOT_OFFLINE"] = "true";
+            environment["COPILOT_HOME"] = "/home/wharf/.copilot-local";
+            environment["COPILOT_SYSTEM_PROXY"] = "false";
+            environment["NO_PROXY"] = "*";
+            environment["COPILOT_PROVIDER_TYPE"] = "openai";
+            environment["COPILOT_PROVIDER_BASE_URL"] = provider.Endpoint;
+            environment["COPILOT_PROVIDER_WIRE_API"] = "completions";
+            environment["COPILOT_PROVIDER_TRANSPORT"] = "http";
+            environment["COPILOT_PROVIDER_WIRE_MODEL"] = provider.WireModel;
+            environment["COPILOT_PROVIDER_MAX_PROMPT_TOKENS"] = provider.MaxPromptTokens.ToString(CultureInfo.InvariantCulture);
+            environment["COPILOT_PROVIDER_MAX_OUTPUT_TOKENS"] = provider.MaxOutputTokens.ToString(CultureInfo.InvariantCulture);
+        }
         if (cli.Name == "claude")
             environment["DISABLE_AUTOUPDATER"] = "1";
         if (cli.Name == "codex")
@@ -193,7 +299,9 @@ public sealed partial class CopilotAdapter
         }
         else if (options.Credential.Kind is CopilotCredentialSourceKind.File)
         {
-            environment["WHARF_COPILOT_CREDENTIAL_VARIABLE"] = cli.CredentialVariable;
+            environment["WHARF_COPILOT_CREDENTIAL_VARIABLE"] = options.LocalProvider is null
+                ? cli.CredentialVariable
+                : "COPILOT_PROVIDER_BEARER_TOKEN";
         }
         else
         {
@@ -213,7 +321,8 @@ public sealed partial class CopilotAdapter
             options.SubagentModels,
             options.Endpoints,
             CredentialValue: credential,
-            Cli: cli.Name);
+            Cli: cli.Name,
+            LocalProvider: options.LocalProvider);
     }
 
     private string? ReadFileCredential(CopilotCredentialSource source)
@@ -262,6 +371,16 @@ public sealed partial class CopilotAdapter
         ValidateEffort(options.NativeEffort, "native effort");
         NormalizeFrontierEffort(options.FrontierEffort);
         options.Credential.Validate();
+        if (options.LocalProvider is { } provider)
+        {
+            provider.Validate(cli.Name, options.RequestedVersion);
+            if (options.Credential.Kind is not CopilotCredentialSourceKind.File ||
+                options.NativeEffort != "default" || options.FrontierEffort != "default" ||
+                options.Endpoints.Count != 0 || options.SubagentModels.Count != 0 ||
+                options.Model.Equals("hydrafusion", StringComparison.OrdinalIgnoreCase))
+                throw new CopilotAdapterException(
+                    "local providers require a separate bearer-token file, default effort, and no hosted endpoint, HydraFusion, or subagent overrides");
+        }
         if (cli.Name != "copilot" &&
             (options.Credential.Kind is CopilotCredentialSourceKind.Stdin ||
              options.SubagentModels.Count != 0 || options.Endpoints.Count != 0))
